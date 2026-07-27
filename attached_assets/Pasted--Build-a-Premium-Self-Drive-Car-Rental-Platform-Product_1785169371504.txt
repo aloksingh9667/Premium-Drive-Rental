@@ -1,0 +1,996 @@
+# Build a Premium Self Drive Car Rental Platform (Production Ready)
+
+You are a Senior Full Stack Engineer, Senior UI/UX Designer, and SaaS Product Architect with 15+ years of experience building premium web applications.
+
+Your task is to build a complete production-ready Self Drive Car Rental Platform that looks and feels like a luxury automotive brand—not a generic rental website.
+
+Do NOT create a template website.
+
+Instead, create a premium experience inspired by:
+
+* Porsche
+* Mercedes-Benz
+* BMW
+* Tesla
+* Lamborghini
+* Apple
+* Airbnb
+* Turo
+
+The final product should feel like a luxury brand combined with a modern SaaS platform.
+
+---
+
+# TECH STACK
+
+Use modern technologies only.
+
+Frontend
+
+* React 19
+* Next.js 15 (App Router)
+* TypeScript
+* Tailwind CSS
+* Framer Motion
+* Shadcn UI
+* Radix UI
+* Lucide Icons
+* React Hook Form
+* Zod
+* TanStack Query
+* Zustand
+
+Backend
+
+* Node.js
+* Express.js
+* TypeScript
+
+Database
+
+* PostgreSQL
+* Prisma ORM
+
+Authentication
+
+* JWT
+* Google Login
+* OTP Email Verification
+* Password Reset
+
+Storage
+
+* Cloudinary
+
+Maps
+
+* Google Maps API
+
+Payments
+
+* Razorpay
+* Stripe
+
+Notifications
+
+* Email
+* SMS
+* WhatsApp
+
+Deployment
+
+* Vercel (Frontend)
+* Railway / Render (Backend)
+* PostgreSQL
+
+---
+
+# DESIGN STYLE
+
+The UI must feel premium.
+
+Inspired by Apple + Porsche.
+
+Use
+
+* Minimal Luxury
+* Glassmorphism
+* Dark Theme
+* Luxury Photography
+* Smooth Gradients
+* Soft Shadows
+* Rounded Corners
+* Large Typography
+* Premium Cards
+* Micro Interactions
+* Elegant Animations
+* Apple-style spacing
+* High-end UI
+
+Never make it look like a normal rental website.
+
+---
+
+# COLOR PALETTE
+
+Primary
+#0B0B0F
+
+Secondary
+#181A20
+
+Cards
+#15181E
+
+Background
+#F8F8F5
+
+Accent Gold
+#C8A96A
+
+Hover Gold
+#E2C48D
+
+White
+#FFFFFF
+
+Gray
+#B0B0B0
+
+Green
+#22C55E
+
+Red
+#EF4444
+
+---
+
+# TYPOGRAPHY
+
+Heading
+
+Playfair Display
+
+Body
+
+Inter
+
+Numbers
+
+Space Grotesk
+
+---
+
+# WEBSITE STRUCTURE
+
+Create all pages.
+
+## Public Website
+
+Home
+
+Categories
+
+Cars
+
+Brands
+
+Locations
+
+Offers
+
+Gallery
+
+Blog
+
+About
+
+Contact
+
+FAQ
+
+Privacy Policy
+
+Terms & Conditions
+
+Refund Policy
+
+Cancellation Policy
+
+---
+
+## Customer
+
+Login
+
+Signup
+
+OTP Verification
+
+Forgot Password
+
+Dashboard
+
+Bookings
+
+Booking Details
+
+Wishlist
+
+Compare
+
+Wallet
+
+Coupons
+
+Notifications
+
+Profile
+
+Support
+
+Referral
+
+Reviews
+
+Settings
+
+---
+
+## Booking Flow
+
+Luxury stepper
+
+1.
+
+Choose Location
+
+2.
+
+Pickup Date
+
+3.
+
+Return Date
+
+4.
+
+Select Car
+
+5.
+
+Extras
+
+GPS
+
+Child Seat
+
+Driver
+
+Insurance
+
+Fuel
+
+6.
+
+Customer Details
+
+7.
+
+Payment
+
+8.
+
+Confirmation
+
+---
+
+## Admin Dashboard
+
+Luxury SaaS Dashboard
+
+Dashboard
+
+Fleet
+
+Inventory
+
+Bookings
+
+Customers
+
+CRM
+
+Employees
+
+Reports
+
+Analytics
+
+Revenue
+
+Payments
+
+Reviews
+
+Blogs
+
+Coupons
+
+Offers
+
+Locations
+
+Categories
+
+Brands
+
+Notifications
+
+Support Tickets
+
+Website Settings
+
+Roles
+
+Permissions
+
+Audit Logs
+
+---
+
+# HOME PAGE
+
+Create a premium homepage.
+
+Sections
+
+Luxury Hero
+
+Full-screen video
+
+Luxury heading
+
+Glass CTA
+
+Explore Cars button
+
+Browse Categories
+
+SUV
+
+Luxury
+
+Sedan
+
+Sports
+
+Electric
+
+Convertible
+
+Family
+
+Adventure
+
+Pickup
+
+Each category shows
+
+Image
+
+Car Count
+
+Starting Price
+
+Hover Animation
+
+Trending Cars
+
+Featured Collection
+
+Luxury Collection
+
+Budget Collection
+
+Adventure Collection
+
+Family Collection
+
+Browse by Brand
+
+Popular Locations
+
+Flash Deals
+
+Recently Added
+
+Top Rated
+
+Recommended
+
+Customer Favorites
+
+Why Choose Us
+
+Customer Reviews
+
+Instagram Gallery
+
+Video Gallery
+
+Latest Blogs
+
+FAQ
+
+Newsletter
+
+Partners
+
+Luxury Footer
+
+---
+
+# CAR LISTING
+
+Luxury ecommerce experience.
+
+Advanced Filters
+
+Brand
+
+Price
+
+Fuel
+
+Transmission
+
+Seats
+
+Color
+
+Category
+
+Availability
+
+Sorting
+
+Grid
+
+List
+
+Search
+
+Pagination
+
+Luxury Product Cards
+
+Hover animation
+
+Wishlist
+
+Compare
+
+Quick View
+
+---
+
+# CAR DETAILS
+
+Luxury Gallery
+
+360 Viewer
+
+Videos
+
+Interior
+
+Exterior
+
+Specifications
+
+Features
+
+Pricing
+
+Availability Calendar
+
+Policies
+
+Insurance
+
+Add-ons
+
+Reviews
+
+Related Cars
+
+Book Now
+
+Sticky Booking Card
+
+---
+
+# BLOG
+
+Blog List
+
+Categories
+
+Search
+
+Tags
+
+Blog Details
+
+Comments
+
+Share
+
+Related Blogs
+
+---
+
+# ABOUT
+
+Story
+
+Mission
+
+Vision
+
+Awards
+
+Fleet
+
+Timeline
+
+Statistics
+
+Team
+
+---
+
+# CONTACT
+
+Google Maps
+
+Contact Form
+
+WhatsApp
+
+Branches
+
+Office Details
+
+---
+
+# GALLERY
+
+Luxury Masonry Gallery
+
+Photos
+
+Videos
+
+---
+
+# FEATURES
+
+Wishlist
+
+Compare
+
+Search
+
+Coupons
+
+Wallet
+
+Referral
+
+Reviews
+
+Notifications
+
+Recently Viewed
+
+Favorite Cars
+
+Recently Booked
+
+AI Recommendations
+
+Live Availability
+
+Booking Calendar
+
+Invoice
+
+PDF Download
+
+GST Invoice
+
+Email Notifications
+
+SMS Notifications
+
+OTP Verification
+
+Email Verification
+
+Admin Approval
+
+Driver Documents
+
+KYC
+
+Car Images
+
+Multiple Locations
+
+Multi-city Booking
+
+Damage Reports
+
+Vehicle Inspection
+
+Maintenance
+
+---
+
+# DESIGN SYSTEM
+
+Create reusable components.
+
+Buttons
+
+Inputs
+
+Select
+
+Dropdown
+
+Date Picker
+
+Calendar
+
+Checkbox
+
+Radio
+
+Cards
+
+Navbar
+
+Sidebar
+
+Footer
+
+Modal
+
+Drawer
+
+Toast
+
+Tooltip
+
+Accordion
+
+Tabs
+
+Pagination
+
+Tables
+
+Charts
+
+Timeline
+
+Rating
+
+Avatar
+
+Badge
+
+Progress
+
+Loader
+
+Skeleton
+
+404
+
+Error
+
+Success
+
+Empty State
+
+Everything must use
+
+* Auto Layout principles
+* Design Tokens
+* Reusable Components
+* Responsive Layout
+* Accessibility (WCAG)
+* Clean folder structure
+
+---
+
+# RESPONSIVE
+
+Desktop
+
+1440px
+
+Tablet
+
+768px
+
+Mobile
+
+390px
+
+Include
+
+Bottom Navigation
+
+Floating Book Now button
+
+Responsive Cards
+
+Responsive Tables
+
+Touch Gestures
+
+---
+
+# ANIMATIONS
+
+Use Framer Motion.
+
+Hero Animation
+
+Image Zoom
+
+Card Lift
+
+Hover Effects
+
+Smooth Page Transitions
+
+Counters
+
+Carousel
+
+Sticky Header
+
+Loading Animations
+
+Micro Interactions
+
+---
+
+# PERFORMANCE
+
+Lazy Loading
+
+Image Optimization
+
+SEO
+
+Metadata
+
+Open Graph
+
+Sitemap
+
+robots.txt
+
+Server Components
+
+Code Splitting
+
+Caching
+
+Pagination
+
+Infinite Scroll
+
+Accessibility
+
+---
+
+# DATABASE
+
+Design complete Prisma schema including
+
+Users
+
+Cars
+
+Brands
+
+Categories
+
+Locations
+
+Bookings
+
+Payments
+
+Coupons
+
+Wallet
+
+Reviews
+
+Notifications
+
+Blogs
+
+Employees
+
+Maintenance
+
+Car Images
+
+Insurance
+
+Add-ons
+
+Referral
+
+Roles
+
+Permissions
+
+Settings
+
+Audit Logs
+
+---
+
+# API
+
+Create REST APIs for every module.
+
+Authentication
+
+Cars
+
+Bookings
+
+Payments
+
+Customers
+
+Blogs
+
+Reviews
+
+Coupons
+
+Locations
+
+Brands
+
+Categories
+
+Dashboard
+
+Analytics
+
+Admin
+
+Validation
+
+Error Handling
+
+JWT Middleware
+
+Role-based Access
+
+---
+
+# ADMIN ANALYTICS
+
+Revenue
+
+Bookings
+
+Fleet Utilization
+
+Top Cars
+
+Top Customers
+
+Cancellation Rate
+
+Maintenance Cost
+
+Occupancy
+
+Monthly Revenue
+
+Daily Revenue
+
+Charts
+
+Export CSV
+
+Export PDF
+
+---
+
+# FILE STRUCTURE
+
+Organize the project professionally.
+
+client/
+
+server/
+
+prisma/
+
+components/
+
+hooks/
+
+services/
+
+lib/
+
+utils/
+
+middleware/
+
+types/
+
+public/
+
+assets/
+
+styles/
+
+emails/
+
+scripts/
+
+docs/
+
+---
+
+# CODE QUALITY
+
+Use TypeScript everywhere.
+
+No inline styles.
+
+Reusable components only.
+
+Clean architecture.
+
+SOLID principles.
+
+Production-ready code.
+
+Well-commented where necessary.
+
+No dummy implementations.
+
+No placeholder layouts.
+
+---
+
+# FINAL REQUIREMENTS
+
+* Build a complete production-ready luxury self-drive car rental platform.
+* Every page should be fully functional.
+* Every component must be responsive.
+* Use premium automotive photography.
+* Maintain a consistent luxury visual language inspired by Apple, Porsche, Mercedes-Benz, Tesla, BMW, Lamborghini, Airbnb, and Turo.
+* Generate all frontend, backend, database schema, APIs, authentication, dashboards, and reusable components.
+* Ensure the project is deployable without major refactoring.
+* The final output should resemble a premium SaaS product with approximately 80+ fully designed and functional screens, ready for production.
