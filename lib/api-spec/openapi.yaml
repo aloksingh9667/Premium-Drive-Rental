@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LUXORA Premium Self Drive API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: cars
+  - name: categories
+  - name: brands
+  - name: locations
+  - name: bookings
+  - name: user
+  - name: wishlist
+  - name: reviews
+  - name: wallet
+  - name: coupons
+  - name: blog
+  - name: dashboard
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +34,824 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── CARS ───────────────────────────────────────────────────────────────────
+  /cars:
+    get:
+      operationId: listCars
+      tags: [cars]
+      summary: List all cars with filters
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: brand
+          in: query
+          schema: { type: string }
+        - name: location
+          in: query
+          schema: { type: string }
+        - name: fuelType
+          in: query
+          schema: { type: string }
+        - name: transmission
+          in: query
+          schema: { type: string }
+        - name: seats
+          in: query
+          schema: { type: integer }
+        - name: minPrice
+          in: query
+          schema: { type: number }
+        - name: maxPrice
+          in: query
+          schema: { type: number }
+        - name: features
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of cars
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CarsListResponse"
+
+  /cars/featured:
+    get:
+      operationId: listFeaturedCars
+      tags: [cars]
+      summary: Get featured/trending cars for homepage
+      responses:
+        "200":
+          description: Featured cars
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Car"
+
+  /cars/{id}:
+    get:
+      operationId: getCar
+      tags: [cars]
+      summary: Get car details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Car details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Car"
+        "404":
+          description: Not found
+
+  # ─── CATEGORIES ─────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all car categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  # ─── BRANDS ─────────────────────────────────────────────────────────────────
+  /brands:
+    get:
+      operationId: listBrands
+      tags: [brands]
+      summary: List all brands
+      responses:
+        "200":
+          description: Brands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+
+  # ─── LOCATIONS ──────────────────────────────────────────────────────────────
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List all pickup/return locations
+      responses:
+        "200":
+          description: Locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+
+  # ─── BOOKINGS ───────────────────────────────────────────────────────────────
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List current user's bookings
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Bookings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Created booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Cancel or update booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/check-availability:
+    post:
+      operationId: checkAvailability
+      tags: [bookings]
+      summary: Check car availability for dates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityInput"
+      responses:
+        "200":
+          description: Availability result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResult"
+
+  # ─── USER ────────────────────────────────────────────────────────────────────
+  /user/profile:
+    get:
+      operationId: getUserProfile
+      tags: [user]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateUserProfile
+      tags: [user]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /user/stats:
+    get:
+      operationId: getUserStats
+      tags: [user]
+      summary: Get user stats (bookings, drives, wallet, loyalty)
+      responses:
+        "200":
+          description: User stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserStats"
+
+  /user/documents:
+    get:
+      operationId: listUserDocuments
+      tags: [user]
+      summary: List user uploaded documents
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserDocument"
+
+  # ─── WISHLIST ────────────────────────────────────────────────────────────────
+  /wishlist:
+    get:
+      operationId: listWishlist
+      tags: [wishlist]
+      summary: Get current user's wishlist
+      responses:
+        "200":
+          description: Wishlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{carId}:
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add car to wishlist
+      parameters:
+        - name: carId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove car from wishlist
+      parameters:
+        - name: carId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ─── REVIEWS ─────────────────────────────────────────────────────────────────
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: Get reviews for a car
+      parameters:
+        - name: carId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/my:
+    get:
+      operationId: listMyReviews
+      tags: [reviews]
+      summary: Get current user's reviews
+      responses:
+        "200":
+          description: My reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  # ─── WALLET ──────────────────────────────────────────────────────────────────
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get wallet balance and transactions
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  # ─── COUPONS ─────────────────────────────────────────────────────────────────
+  /coupons:
+    get:
+      operationId: listCoupons
+      tags: [coupons]
+      summary: List available coupons for the user
+      responses:
+        "200":
+          description: Coupons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coupon"
+
+  /coupons/validate:
+    post:
+      operationId: validateCoupon
+      tags: [coupons]
+      summary: Validate a coupon code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponValidateInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponValidateResult"
+
+  # ─── BLOG ────────────────────────────────────────────────────────────────────
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List blog posts
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Blog posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogPost"
+
+  /blog/{id}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get single blog post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  # ─── DASHBOARD ───────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get user dashboard summary (upcoming bookings, recent activity)
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/notifications:
+    get:
+      operationId: listNotifications
+      tags: [dashboard]
+      summary: Get user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    # ── Cars ──────────────────────────────────────────────────────────────────
+    Car:
+      type: object
+      required: [id, name, brand, category, pricePerDay, images, rating, reviewCount, seats, transmission, fuelType, isAvailable, isPopular]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        brand: { type: string }
+        category: { type: string }
+        pricePerDay: { type: number }
+        images: { type: array, items: { type: string } }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        seats: { type: integer }
+        transmission: { type: string }
+        fuelType: { type: string }
+        isAvailable: { type: boolean }
+        isPopular: { type: boolean }
+        description: { type: ["string", "null"] }
+        features: { type: array, items: { type: string } }
+        location: { type: ["string", "null"] }
+        mileageLimit: { type: ["integer", "null"] }
+        year: { type: ["integer", "null"] }
+        color: { type: ["string", "null"] }
+
+    CarsListResponse:
+      type: object
+      required: [cars, total, page, limit]
+      properties:
+        cars:
+          type: array
+          items:
+            $ref: "#/components/schemas/Car"
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+
+    # ── Categories ────────────────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, name, slug, image, carCount, startingPrice]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        image: { type: string }
+        carCount: { type: integer }
+        startingPrice: { type: number }
+        description: { type: ["string", "null"] }
+
+    # ── Brands ────────────────────────────────────────────────────────────────
+    Brand:
+      type: object
+      required: [id, name, logo, carCount]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        logo: { type: string }
+        carCount: { type: integer }
+
+    # ── Locations ─────────────────────────────────────────────────────────────
+    Location:
+      type: object
+      required: [id, name, city, address]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        city: { type: string }
+        address: { type: string }
+        isAirport: { type: boolean }
+
+    # ── Bookings ──────────────────────────────────────────────────────────────
+    Booking:
+      type: object
+      required: [id, bookingRef, car, pickupDate, returnDate, pickupLocation, returnLocation, status, totalAmount, createdAt]
+      properties:
+        id: { type: integer }
+        bookingRef: { type: string }
+        car:
+          $ref: "#/components/schemas/Car"
+        pickupDate: { type: string }
+        returnDate: { type: string }
+        pickupLocation: { type: string }
+        returnLocation: { type: string }
+        status: { type: string }
+        totalAmount: { type: number }
+        extras: { type: array, items: { type: string } }
+        couponCode: { type: ["string", "null"] }
+        discountAmount: { type: ["number", "null"] }
+        createdAt: { type: string }
+
+    BookingInput:
+      type: object
+      required: [carId, pickupDate, returnDate, pickupLocation, returnLocation]
+      properties:
+        carId: { type: integer }
+        pickupDate: { type: string }
+        returnDate: { type: string }
+        pickupLocation: { type: string }
+        returnLocation: { type: string }
+        extras: { type: array, items: { type: string } }
+        couponCode: { type: ["string", "null"] }
+
+    BookingUpdate:
+      type: object
+      properties:
+        status: { type: string }
+
+    AvailabilityInput:
+      type: object
+      required: [carId, pickupDate, returnDate]
+      properties:
+        carId: { type: integer }
+        pickupDate: { type: string }
+        returnDate: { type: string }
+
+    AvailabilityResult:
+      type: object
+      required: [available]
+      properties:
+        available: { type: boolean }
+        message: { type: ["string", "null"] }
+
+    # ── User ──────────────────────────────────────────────────────────────────
+    UserProfile:
+      type: object
+      required: [id, name, email, phone, isVerified]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: ["string", "null"] }
+        avatar: { type: ["string", "null"] }
+        dateOfBirth: { type: ["string", "null"] }
+        drivingLicense: { type: ["string", "null"] }
+        licenseExpiry: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        isVerified: { type: boolean }
+        emailVerified: { type: boolean }
+        phoneVerified: { type: boolean }
+        kycVerified: { type: boolean }
+        profileCompletion: { type: integer }
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        dateOfBirth: { type: string }
+        drivingLicense: { type: string }
+        licenseExpiry: { type: string }
+        address: { type: string }
+
+    UserStats:
+      type: object
+      required: [totalBookings, totalDrives, walletBalance, loyaltyPoints]
+      properties:
+        totalBookings: { type: integer }
+        totalDrives: { type: integer }
+        walletBalance: { type: number }
+        loyaltyPoints: { type: integer }
+
+    UserDocument:
+      type: object
+      required: [id, type, status]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        label: { type: string }
+        status: { type: string }
+        fileUrl: { type: ["string", "null"] }
+
+    # ── Wishlist ──────────────────────────────────────────────────────────────
+    WishlistItem:
+      type: object
+      required: [id, carId, car, addedAt]
+      properties:
+        id: { type: integer }
+        carId: { type: integer }
+        car:
+          $ref: "#/components/schemas/Car"
+        addedAt: { type: string }
+
+    # ── Reviews ───────────────────────────────────────────────────────────────
+    Review:
+      type: object
+      required: [id, carId, rating, comment, createdAt]
+      properties:
+        id: { type: integer }
+        carId: { type: integer }
+        car:
+          $ref: "#/components/schemas/Car"
+        rating: { type: number }
+        comment: { type: string }
+        userName: { type: string }
+        userAvatar: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ReviewInput:
+      type: object
+      required: [carId, rating, comment]
+      properties:
+        carId: { type: integer }
+        rating: { type: number }
+        comment: { type: string }
+
+    # ── Wallet ────────────────────────────────────────────────────────────────
+    Wallet:
+      type: object
+      required: [balance, transactions]
+      properties:
+        balance: { type: number }
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/WalletTransaction"
+
+    WalletTransaction:
+      type: object
+      required: [id, type, amount, description, createdAt]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        amount: { type: number }
+        description: { type: string }
+        createdAt: { type: string }
+
+    # ── Coupons ───────────────────────────────────────────────────────────────
+    Coupon:
+      type: object
+      required: [id, code, discount, discountType, description, validUntil, isUsed]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        discount: { type: number }
+        discountType: { type: string }
+        description: { type: string }
+        validUntil: { type: string }
+        isUsed: { type: boolean }
+        minBookingAmount: { type: ["number", "null"] }
+
+    CouponValidateInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string }
+        bookingAmount: { type: number }
+
+    CouponValidateResult:
+      type: object
+      required: [valid]
+      properties:
+        valid: { type: boolean }
+        discount: { type: ["number", "null"] }
+        discountType: { type: ["string", "null"] }
+        message: { type: ["string", "null"] }
+
+    # ── Blog ──────────────────────────────────────────────────────────────────
+    BlogPost:
+      type: object
+      required: [id, title, slug, excerpt, coverImage, category, author, publishedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        slug: { type: string }
+        excerpt: { type: string }
+        coverImage: { type: string }
+        category: { type: string }
+        author: { type: string }
+        authorAvatar: { type: ["string", "null"] }
+        publishedAt: { type: string }
+        readTime: { type: ["integer", "null"] }
+        content: { type: ["string", "null"] }
+        tags: { type: array, items: { type: string } }
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [upcomingBookings, recentBookings]
+      properties:
+        upcomingBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        recommendedCars:
+          type: array
+          items:
+            $ref: "#/components/schemas/Car"
+
+    Notification:
+      type: object
+      required: [id, title, message, type, isRead, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        message: { type: string }
+        type: { type: string }
+        isRead: { type: boolean }
+        createdAt: { type: string }

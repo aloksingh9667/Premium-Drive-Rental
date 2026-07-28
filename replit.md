@@ -1,6 +1,6 @@
-# [Project name]
+# Premium Self-Drive Car Rental Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A luxury self-drive car rental platform where customers can browse, book, and manage premium vehicle rentals — with a full admin dashboard for fleet and booking management.
 
 ## Run & Operate
 
