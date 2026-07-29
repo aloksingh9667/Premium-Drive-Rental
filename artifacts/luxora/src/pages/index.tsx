@@ -3,9 +3,10 @@ import { Link } from "wouter";
 import {
   Star, Heart, ChevronRight, ChevronLeft, Play, MapPin,
   Calendar, ArrowRight, Shield, Users, Phone, Clock,
-  BadgeCheck, Smile, Car, CreditCard, Facebook, Instagram,
+  BadgeCheck, Smile, Car, Facebook, Instagram,
   Twitter, Youtube, Mail, Search
 } from "lucide-react";
+import { useListFeaturedCars } from "@workspace/api-client-react";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
@@ -60,8 +61,25 @@ export default function Home() {
   const [pickDate, setPickDate] = useState("");
   const [dropDate, setDropDate] = useState("");
 
+  const { data: featuredCars } = useListFeaturedCars();
+  const popularCars = featuredCars?.length
+    ? featuredCars.map((car: any) => ({
+        id: car.id,
+        name: car.name,
+        brand: car.brand,
+        type: car.category,
+        fuel: car.fuelType,
+        trans: car.transmission,
+        price: Number(car.pricePerDay),
+        rating: Number(car.rating) || 4.5,
+        reviews: car.reviewCount || 0,
+        badge: car.isPopular ? "Popular" : "",
+        img: car.images?.[0] || "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400&h=260&fit=crop&q=80",
+      }))
+    : POPULAR_CARS;
+
   const carsVisible = 4;
-  const maxStart = POPULAR_CARS.length - carsVisible;
+  const maxStart = Math.max(0, popularCars.length - carsVisible);
 
   const toggleWishlist = (id: number) =>
     setWishlist(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
@@ -216,7 +234,7 @@ export default function Home() {
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 overflow-hidden">
-              {POPULAR_CARS.slice(carStart, carStart + carsVisible).map(car => (
+              {popularCars.slice(carStart, carStart + carsVisible).map(car => (
                 <div key={car.id} className="group bg-white rounded-2xl overflow-hidden border border-border hover:border-primary hover:shadow-xl transition-all relative">
                   {/* Badge */}
                   {car.badge && (
@@ -514,81 +532,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 10. FOOTER ──────────────────────────────────────────────────────── */}
-      <footer className="bg-secondary text-white">
-        <div className="container mx-auto px-4 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="bg-primary/20 p-1.5 rounded-lg"><Shield className="w-5 h-5 text-primary fill-primary" /></div>
-              <div>
-                <p className="font-serif font-bold text-lg text-white leading-none">LUXORA</p>
-                <p className="text-[9px] tracking-[0.2em] text-primary font-bold">DRIVE LUXURY</p>
-              </div>
-            </div>
-            <p className="text-white/50 text-sm leading-relaxed mb-5 max-w-xs">
-              Luxora Car Rentals is your trusted partner for premium car rentals across India. Drive luxury, experience comfort.
-            </p>
-            <div className="flex gap-3">
-              {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-                <a key={i} href="#" className="w-9 h-9 bg-white/10 hover:bg-primary rounded-lg flex items-center justify-center transition-colors">
-                  <Icon className="w-4 h-4 text-white" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Company */}
-          <div>
-            <h4 className="font-serif font-bold text-white mb-4">Company</h4>
-            <ul className="space-y-2.5 text-sm text-white/50">
-              {["About Us", "Careers", "Press & Media", "Blog", "Contact Us"].map(l => (
-                <li key={l}><a href="#" className="hover:text-primary transition-colors">{l}</a></li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-serif font-bold text-white mb-4">Quick Links</h4>
-            <ul className="space-y-2.5 text-sm text-white/50">
-              {[["All Cars","/cars"],["Offers","/offers"],["Locations","/locations"],["Track Booking","#"],["Help Center","#"]].map(([l,h]) => (
-                <li key={l}><a href={h} className="hover:text-primary transition-colors">{l}</a></li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support + Contact */}
-          <div>
-            <h4 className="font-serif font-bold text-white mb-4">Support</h4>
-            <ul className="space-y-2.5 text-sm text-white/50 mb-6">
-              {["FAQs","Terms & Conditions","Privacy Policy","Cancellation Policy","Sitemap"].map(l => (
-                <li key={l}><a href="#" className="hover:text-primary transition-colors">{l}</a></li>
-              ))}
-            </ul>
-            <h4 className="font-serif font-bold text-white mb-3">Contact Us</h4>
-            <div className="space-y-2 text-sm text-white/50">
-              <p className="flex items-start gap-2"><MapPin className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> 123 Luxury Street, Mumbai 400001</p>
-              <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-primary shrink-0" /> +91 98765-43210</p>
-              <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-primary shrink-0" /> support@luxoracars.com</p>
-              <p className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-primary shrink-0" /> Mon – Sun: 24/7</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="border-t border-white/10">
-          <div className="container mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/40">
-            <p>© {new Date().getFullYear()} Luxora Car Rentals. All Rights Reserved.</p>
-            <div className="flex items-center gap-2">
-              <span>We Accept:</span>
-              {["VISA","Mastercard","RuPay","UPI"].map(p => (
-                <span key={p} className="bg-white/10 text-white/70 text-[10px] font-bold px-2 py-0.5 rounded">{p}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

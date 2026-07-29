@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, ShoppingCart, ChevronDown, Menu, X, User, MapPin, Phone, Mail, Download, Navigation, HelpCircle, Shield } from "lucide-react";
+import { Heart, ShoppingCart, ChevronDown, Menu, X, User, MapPin, Phone, Mail, Download, Navigation, HelpCircle, Shield, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 
@@ -26,12 +26,17 @@ export function TopNav() {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const lgMoreRef = useRef<HTMLDivElement>(null);
+  const mdMoreRef = useRef<HTMLDivElement>(null);
   const { count: cartCount } = useCart();
 
   useEffect(() => {
     function handle(e: MouseEvent) {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+      const target = e.target as Node;
+      const insideLg = lgMoreRef.current?.contains(target);
+      const insideMd = mdMoreRef.current?.contains(target);
+      if (!insideLg && !insideMd) setMoreOpen(false);
     }
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
@@ -87,7 +92,7 @@ export function TopNav() {
               </Link>
             ))}
             {/* More Dropdown */}
-            <div className="relative" ref={moreRef}>
+            <div className="relative" ref={lgMoreRef}>
               <button
                 onClick={() => setMoreOpen(v => !v)}
                 className="flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md text-foreground hover:text-primary transition-colors"
@@ -123,7 +128,7 @@ export function TopNav() {
               );
             })}
             {/* More for md */}
-            <div className="relative" ref={moreRef}>
+            <div className="relative" ref={mdMoreRef}>
               <button onClick={() => setMoreOpen(v => !v)}
                 className="flex items-center gap-1 px-2.5 py-2 text-sm font-medium rounded-md text-foreground hover:text-primary transition-colors">
                 More <ChevronDown className={`w-3.5 h-3.5 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
@@ -143,7 +148,15 @@ export function TopNav() {
           </nav>
 
           {/* Right Side */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-1">
+            {/* Search button */}
+            <button
+              onClick={() => setSearchOpen(v => !v)}
+              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${searchOpen ? "bg-primary text-white" : "text-foreground hover:text-primary hover:bg-muted"}`}
+            >
+              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-5 h-5" />}
+            </button>
+            <div className="w-px h-5 bg-border mx-1" />
             <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
               <Heart className="w-5 h-5" />
             </Link>
@@ -153,7 +166,7 @@ export function TopNav() {
                 <span className="absolute top-0.5 right-0.5 bg-primary text-primary-foreground text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold">{cartCount}</span>
               )}
             </Link>
-            <Link href="/profile" className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary transition-colors">
+            <Link href="/profile" className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary transition-colors ml-1">
               <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
                 <User className="w-4 h-4" />
               </div>
@@ -161,10 +174,42 @@ export function TopNav() {
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
-          <button className="md:hidden w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile right side */}
+          <div className="md:hidden flex items-center gap-1">
+            <button
+              onClick={() => setSearchOpen(v => !v)}
+              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${searchOpen ? "bg-primary text-white" : "text-foreground"}`}
+            >
+              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-5 h-5" />}
+            </button>
+            <button className="w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Search Overlay */}
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${searchOpen ? "max-h-20 border-t border-border" : "max-h-0"}`}>
+          <div className="container mx-auto px-4 py-3 flex items-center gap-3">
+            <Search className="w-5 h-5 text-muted-foreground shrink-0" />
+            <input
+              autoFocus={searchOpen}
+              type="text"
+              placeholder="Search cars by name, brand, or type…"
+              className="flex-1 text-sm outline-none bg-transparent placeholder:text-muted-foreground text-foreground"
+              onKeyDown={e => {
+                if (e.key === "Escape") setSearchOpen(false);
+                if (e.key === "Enter") { setSearchOpen(false); window.location.href = `/cars?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`; }
+              }}
+            />
+            <Link
+              href="/cars"
+              onClick={() => setSearchOpen(false)}
+              className="bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-lg hover:bg-accent transition-colors shrink-0"
+            >
+              Search
+            </Link>
+          </div>
         </div>
 
         {/* Mobile Menu */}

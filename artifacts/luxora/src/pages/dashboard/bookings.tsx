@@ -1,19 +1,13 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Calendar, Car, MapPin, ChevronRight, Search, Filter, Download, Eye, RotateCcw, Star } from "lucide-react";
+import { Calendar, Car, MapPin, Search, Filter, Download, Eye, RotateCcw, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useListBookings } from "@workspace/api-client-react";
 
 type Status = "all" | "upcoming" | "active" | "completed" | "cancelled";
 
-const BOOKINGS = [
-  { id: "BK-2401", car: "Porsche 911 Carrera S", img: "https://images.unsplash.com/photo-1503376713175-1082c3c973a9?w=200&h=130&fit=crop&q=80", from: "12 Aug 2024", to: "15 Aug 2024", days: 3, location: "Mumbai – Bandra", total: 64497, status: "completed", rating: 5 },
-  { id: "BK-2387", car: "BMW X5", img: "https://images.unsplash.com/photo-1555353540-64fd1b6228fa?w=200&h=130&fit=crop&q=80", from: "28 Aug 2024", to: "1 Sep 2024", days: 4, location: "Delhi – CP", total: 28996, status: "upcoming", rating: null },
-  { id: "BK-2365", car: "Tesla Model 3", img: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=200&h=130&fit=crop&q=80", from: "5 Jul 2024", to: "7 Jul 2024", days: 2, location: "Bangalore – Indiranagar", total: 12998, status: "completed", rating: 4 },
-  { id: "BK-2341", car: "Range Rover Evoque", img: "https://images.unsplash.com/photo-1562141989-c5c79ac8f576?w=200&h=130&fit=crop&q=80", from: "20 Jun 2024", to: "22 Jun 2024", days: 2, location: "Goa – Panaji", total: 17998, status: "cancelled", rating: null },
-  { id: "BK-2320", car: "Audi A6", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=200&h=130&fit=crop&q=80", from: "2 Sep 2024", to: "3 Sep 2024", days: 1, location: "Hyderabad – HITEC", total: 4999, status: "active", rating: null },
-  { id: "BK-2299", car: "Mercedes C-Class", img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=200&h=130&fit=crop&q=80", from: "10 May 2024", to: "12 May 2024", days: 2, location: "Pune – Koregaon Park", total: 10998, status: "completed", rating: 5 },
-];
+const FALLBACK_IMG = "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200&h=130&fit=crop&q=80";
 
 const STATUS_COLORS: Record<string, string> = {
   upcoming: "bg-blue-100 text-blue-700",
@@ -25,6 +19,22 @@ const STATUS_COLORS: Record<string, string> = {
 export default function BookingsPage() {
   const [filter, setFilter] = useState<Status>("all");
   const [search, setSearch] = useState("");
+
+  const { data: apiBookings = [], isLoading } = useListBookings();
+
+  const BOOKINGS = apiBookings.map((b: any) => ({
+    id: b.bookingRef ?? `BK-${b.id}`,
+    dbId: b.id,
+    car: b.car?.name ?? "Car Rental",
+    img: b.car?.images?.[0] ?? FALLBACK_IMG,
+    from: b.pickupDate,
+    to: b.returnDate,
+    days: Math.max(1, Math.ceil((new Date(b.returnDate).getTime() - new Date(b.pickupDate).getTime()) / 86400000)),
+    location: b.pickupLocation ?? "—",
+    total: Number(b.totalAmount ?? 0),
+    status: b.status ?? "upcoming",
+    rating: null as number | null,
+  }));
 
   const filtered = BOOKINGS.filter(b => {
     if (filter !== "all" && b.status !== filter) return false;
@@ -110,7 +120,22 @@ export default function BookingsPage() {
 
       {/* Booking Cards */}
       <div className="space-y-4">
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="space-y-4">
+            {[1,2,3].map(i => (
+              <div key={i} className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden animate-pulse">
+                <div className="flex flex-col md:flex-row">
+                  <div className="h-44 md:w-52 md:h-36 bg-muted shrink-0" />
+                  <div className="flex-1 p-5 space-y-3">
+                    <div className="h-3 bg-muted rounded w-24" />
+                    <div className="h-5 bg-muted rounded w-48" />
+                    <div className="h-3 bg-muted rounded w-40" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-border p-16 text-center">
             <Car className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
             <p className="font-serif text-lg font-bold text-foreground mb-2">No bookings found</p>

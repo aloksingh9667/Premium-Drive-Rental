@@ -155,7 +155,7 @@ export default function CheckoutPage() {
                         <span className="text-sm font-medium">{label}</span>
                       </div>
                       <div className="flex items-center gap-1 ml-2">
-                        {tags.slice(0, window.innerWidth < 640 ? 2 : 4).map(b => (
+                        {tags.map(b => (
                           <div key={b} className="h-5 px-1 sm:px-1.5 rounded bg-muted border border-border text-[8px] sm:text-[9px] font-bold flex items-center text-muted-foreground">{b}</div>
                         ))}
                       </div>

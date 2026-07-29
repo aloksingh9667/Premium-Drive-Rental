@@ -3,9 +3,11 @@ import { Link, useParams } from "wouter";
 import {
   Star, Heart, Share2, ChevronLeft, ChevronRight, Check, Fuel, Users, Zap,
   Shield, MapPin, Calendar, Clock, BadgeCheck, Info, ChevronDown, ArrowRight,
-  Phone, MessageSquare, AlertCircle, Navigation, Wifi, Baby, Car, Headphones
+  Phone, MessageSquare, AlertCircle, Navigation, Wifi, Baby, Car, Headphones, ShoppingCart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useGetCar } from "@workspace/api-client-react";
+import { useCart } from "@/context/CartContext";
 
 const GALLERY = [
   "https://images.unsplash.com/photo-1503376713175-1082c3c973a9?w=1200&h=700&fit=crop&q=80",
@@ -60,7 +62,11 @@ const RELATED = [
 ];
 
 export default function CarDetails() {
-  const { id } = useParams();
+  const { id: rawId } = useParams();
+  const carId = parseInt(rawId || "1");
+  const { data: carData, isLoading: carLoading } = useGetCar(carId);
+  const { addToCart, items: cartItems } = useCart();
+
   const [activeImg, setActiveImg] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedAddons, setSelectedAddons] = useState<string[]>(["insurance"]);
@@ -69,7 +75,15 @@ export default function CarDetails() {
   const [returnDate, setReturnDate] = useState("");
   const [days, setDays] = useState(3);
 
-  const BASE_PRICE = 19999;
+  const BASE_PRICE = Number(carData?.pricePerDay ?? 19999);
+  const carImages = (carData?.images?.length ? carData.images : GALLERY) as string[];
+  const carName = carData?.name ?? "Porsche 911 Carrera S";
+  const carBrand = carData?.brand ?? "Porsche";
+  const carCategory = carData?.category ?? "Sports";
+  const carRating = Number(carData?.rating ?? 4.9);
+  const carReviews = carData?.reviewCount ?? 120;
+  const isInCart = cartItems.some(i => i.id === carId);
+
   const addonTotal = ADDONS.filter(a => selectedAddons.includes(a.id)).reduce((s, a) => s + a.price, 0);
   const totalPrice = BASE_PRICE * days + addonTotal * days;
 
@@ -79,7 +93,31 @@ export default function CarDetails() {
   const TABS = ["overview", "specifications", "features", "reviews", "policies"];
 
   return (
-    <div className="bg-background min-h-screen pb-24">
+    <div className="bg-background min-h-screen pb-24 xl:pb-0">
+      {/* Mobile Sticky Booking Bar */}
+      <div className="xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-border shadow-2xl px-4 py-3 safe-area-bottom">
+        <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+          <div>
+            <p className="text-[11px] text-muted-foreground">From</p>
+            <p className="font-mono text-xl font-black text-primary">
+              ₹{BASE_PRICE.toLocaleString()}<span className="text-xs font-sans text-muted-foreground font-normal">/day</span>
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => addToCart({ id: carId, name: carName, brand: carBrand, type: carCategory, fuel: carData?.fuelType ?? "Petrol", trans: carData?.transmission ?? "Automatic", seats: carData?.seats ?? 5, price: BASE_PRICE, img: carImages[0] || "" })}
+              className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-semibold transition-all ${isInCart ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-primary"}`}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              <span className="hidden sm:inline">{isInCart ? "In Cart" : "Add"}</span>
+            </button>
+            <Link href="/booking" className="bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+              Book Now <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* Breadcrumb */}
       <div className="border-b border-border bg-white">
         <div className="container mx-auto px-4 py-3 flex items-center gap-2 text-xs text-muted-foreground font-medium">
@@ -87,11 +125,11 @@ export default function CarDetails() {
           <span>/</span>
           <Link href="/cars" className="hover:text-primary">Cars</Link>
           <span>/</span>
-          <span className="text-foreground">Porsche 911 Carrera S</span>
+          <span className="text-foreground">{carName}</span>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 pt-8">
+      <div className="container mx-auto px-4 pt-8 pb-24 xl:pb-8">
         <div className="flex flex-col xl:flex-row gap-10">
           {/* LEFT COLUMN */}
           <div className="flex-1 min-w-0 space-y-8">
@@ -99,16 +137,16 @@ export default function CarDetails() {
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-bold text-primary uppercase tracking-widest">Porsche</span>
-                  <span className="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Sports</span>
+                  <span className="text-xs font-bold text-primary uppercase tracking-widest">{carBrand}</span>
+                  <span className="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">{carCategory}</span>
                   <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Available</span>
                 </div>
-                <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2">Porsche 911 Carrera S</h1>
+                <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2">{carName}</h1>
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex items-center gap-1">
                     {[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-primary text-primary" />)}
-                    <span className="font-bold text-foreground ml-1">4.9</span>
-                    <span className="text-muted-foreground">(120 reviews)</span>
+                    <span className="font-bold text-foreground ml-1">{carRating.toFixed(1)}</span>
+                    <span className="text-muted-foreground">({carReviews} reviews)</span>
                   </div>
                   <span className="text-muted-foreground">·</span>
                   <span className="text-muted-foreground flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> Mumbai, Delhi, Bangalore</span>
@@ -129,10 +167,10 @@ export default function CarDetails() {
 
             {/* Gallery */}
             <div className="space-y-3">
-              <div className="relative rounded-2xl overflow-hidden h-80 md:h-[460px] bg-muted group">
+              <div className="relative rounded-2xl overflow-hidden h-64 sm:h-80 md:h-[460px] bg-muted group">
                 <img
-                  src={GALLERY[activeImg]}
-                  alt="Porsche 911"
+                  src={carImages[activeImg]}
+                  alt={carName}
                   className="w-full h-full object-cover transition-all duration-500"
                   referrerPolicy="no-referrer"
                 />
@@ -156,11 +194,11 @@ export default function CarDetails() {
                 </div>
               </div>
               <div className="flex gap-3 overflow-x-auto pb-1">
-                {GALLERY.map((img, i) => (
+                {carImages.map((img, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveImg(i)}
-                    className={`w-24 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${i === activeImg ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-100"}`}
+                    className={`w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${i === activeImg ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-100"}`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   </button>
@@ -404,7 +442,7 @@ export default function CarDetails() {
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   {[1,2,3,4,5].map(i => <Star key={i} className="w-3.5 h-3.5 fill-primary text-primary" />)}
-                  <span className="text-white/60 text-xs">4.9 · 120 reviews</span>
+                  <span className="text-white/60 text-xs">{carRating.toFixed(1)} · {carReviews} reviews</span>
                 </div>
               </div>
 
@@ -489,8 +527,12 @@ export default function CarDetails() {
                   <Link href="/booking">Book Now <ArrowRight className="w-4 h-4 ml-2" /></Link>
                 </Button>
 
-                <Button variant="outline" className="w-full rounded-2xl border-border h-11 text-sm font-medium hover:border-primary">
-                  <Heart className="w-4 h-4 mr-2" /> Add to Wishlist
+                <Button
+                  variant="outline"
+                  onClick={() => addToCart({ id: carId, name: carName, brand: carBrand, type: carCategory, fuel: carData?.fuelType ?? "Petrol", trans: carData?.transmission ?? "Automatic", seats: carData?.seats ?? 5, price: BASE_PRICE, img: carImages[0] || "" })}
+                  className={`w-full rounded-2xl h-11 text-sm font-medium transition-all ${isInCart ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary"}`}
+                >
+                  <ShoppingCart className="w-4 h-4 mr-2" /> {isInCart ? "Added to Cart" : "Add to Cart"}
                 </Button>
 
                 <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-xs text-green-800">
