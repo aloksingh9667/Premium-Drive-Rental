@@ -8,6 +8,7 @@ import { Suspense, lazy } from 'react';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { CartProvider } from '@/context/CartContext';
+import { WishlistProvider } from '@/context/WishlistContext';
 
 // Public Pages
 const Home = lazy(() => import('@/pages/index'));
@@ -184,12 +185,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
+        <WishlistProvider>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
             <AppRouter />
           </WouterRouter>
           <Toaster />
         </TooltipProvider>
+        </WishlistProvider>
       </CartProvider>
     </QueryClientProvider>
   );

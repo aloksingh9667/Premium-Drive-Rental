@@ -6,6 +6,7 @@ import {
   RotateCcw, X, Filter
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useListCars, useListFeaturedCars } from "@workspace/api-client-react";
 
 const BADGE_STYLE: Record<string, string> = {
@@ -43,6 +44,7 @@ function Skeleton() {
 
 export default function CarsList() {
   const { addToCart, items: cartItems } = useCart();
+  const { toggleWishlist, isWishlisted } = useWishlist();
   const [search,       setSearch]       = useState("");
   const [debouncedQ,   setDebouncedQ]   = useState("");
   const [maxPrice,     setMaxPrice]     = useState(25000);
@@ -52,7 +54,6 @@ export default function CarsList() {
   const [grid,         setGrid]         = useState(true);
   const [page,         setPage]         = useState(1);
   const [drawerOpen,   setDrawerOpen]   = useState(false);
-  const [wishlist,     setWishlist]     = useState<number[]>([]);
 
   /* debounce search */
   useEffect(() => {
@@ -279,9 +280,9 @@ export default function CarsList() {
                           {badge}
                         </span>
                       )}
-                      <button onClick={() => setWishlist(p => p.includes(car.id) ? p.filter(x => x !== car.id) : [...p, car.id])}
+                      <button onClick={() => toggleWishlist({ id: car.id, name: car.name, brand: car.brand, price: car.pricePerDay, img, seats: car.seats, trans: car.transmission, fuel: car.fuelType, rating: car.rating ?? 4.5, reviews: car.reviewCount ?? 0, category: car.category })}
                         className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow hover:scale-110 transition-transform">
-                        <Heart className={`w-3.5 h-3.5 ${wished ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
+                        <Heart className={`w-3.5 h-3.5 ${isWishlisted(car.id) ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
                       </button>
                       <img src={img} alt={car.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Heart, ShoppingCart, ChevronDown, Menu, X, User, MapPin, Phone, Mail, Download, Navigation, HelpCircle, Shield, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
@@ -27,9 +28,12 @@ export function TopNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const lgMoreRef = useRef<HTMLDivElement>(null);
   const mdMoreRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { count: cartCount } = useCart();
+  const { count: wishlistCount } = useWishlist();
 
   useEffect(() => {
     function handle(e: MouseEvent) {
@@ -41,6 +45,20 @@ export function TopNav() {
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
   }, []);
+
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 100);
+    }
+  }, [searchOpen]);
+
+  const handleSearch = (q: string) => {
+    if (q.trim()) {
+      setSearchOpen(false);
+      setSearchQuery("");
+      window.location.href = `/cars?q=${encodeURIComponent(q.trim())}`;
+    }
+  };
 
   return (
     <>
@@ -152,13 +170,25 @@ export function TopNav() {
             {/* Search button */}
             <button
               onClick={() => setSearchOpen(v => !v)}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${searchOpen ? "bg-primary text-white" : "text-foreground hover:text-primary hover:bg-muted"}`}
+              className={cn(
+                "w-9 h-9 flex items-center justify-center rounded-lg transition-all",
+                searchOpen
+                  ? "bg-primary text-white shadow-md shadow-primary/30"
+                  : "text-foreground hover:text-primary hover:bg-primary/10 border border-transparent hover:border-primary/20"
+              )}
+              title="Search"
             >
-              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-5 h-5" />}
+              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-[18px] h-[18px]" />}
             </button>
             <div className="w-px h-5 bg-border mx-1" />
-            <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
-              <Heart className="w-5 h-5" />
+            {/* Wishlist with badge */}
+            <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors group" title="Wishlist">
+              <Heart className={cn("w-5 h-5 transition-colors", wishlistCount > 0 ? "fill-red-500 text-red-500" : "group-hover:text-red-500")} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold shadow-sm">
+                  {wishlistCount > 9 ? "9+" : wishlistCount}
+                </span>
+              )}
             </Link>
             <Link href="/cart" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
               <ShoppingCart className="w-5 h-5" />
@@ -178,10 +208,21 @@ export function TopNav() {
           <div className="md:hidden flex items-center gap-1">
             <button
               onClick={() => setSearchOpen(v => !v)}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${searchOpen ? "bg-primary text-white" : "text-foreground"}`}
+              className={cn(
+                "w-9 h-9 flex items-center justify-center rounded-lg transition-all",
+                searchOpen ? "bg-primary text-white" : "text-foreground hover:text-primary"
+              )}
             >
-              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-5 h-5" />}
+              {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-[18px] h-[18px]" />}
             </button>
+            <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
+              <Heart className={cn("w-5 h-5", wishlistCount > 0 ? "fill-red-500 text-red-500" : "")} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold">
+                  {wishlistCount > 9 ? "9+" : wishlistCount}
+                </span>
+              )}
+            </Link>
             <button className="w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -190,25 +231,26 @@ export function TopNav() {
 
         {/* Search Overlay */}
         <div className={`overflow-hidden transition-all duration-300 ease-in-out ${searchOpen ? "max-h-20 border-t border-border" : "max-h-0"}`}>
-          <div className="container mx-auto px-4 py-3 flex items-center gap-3">
-            <Search className="w-5 h-5 text-muted-foreground shrink-0" />
+          <div className="container mx-auto px-4 py-3 flex items-center gap-3 bg-primary/5">
+            <Search className="w-5 h-5 text-primary shrink-0" />
             <input
-              autoFocus={searchOpen}
+              ref={searchInputRef}
               type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search cars by name, brand, or type…"
               className="flex-1 text-sm outline-none bg-transparent placeholder:text-muted-foreground text-foreground"
               onKeyDown={e => {
-                if (e.key === "Escape") setSearchOpen(false);
-                if (e.key === "Enter") { setSearchOpen(false); window.location.href = `/cars?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`; }
+                if (e.key === "Escape") { setSearchOpen(false); setSearchQuery(""); }
+                if (e.key === "Enter") handleSearch(searchQuery);
               }}
             />
-            <Link
-              href="/cars"
-              onClick={() => setSearchOpen(false)}
+            <button
+              onClick={() => handleSearch(searchQuery)}
               className="bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-lg hover:bg-accent transition-colors shrink-0"
             >
               Search
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -225,7 +267,8 @@ export function TopNav() {
               ))}
               <div className="border-t border-border mt-3 pt-3 flex gap-4">
                 <Link href="/wishlist" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-medium text-foreground py-2">
-                  <Heart className="w-4 h-4 text-primary" /> Wishlist
+                  <Heart className={cn("w-4 h-4", wishlistCount > 0 ? "fill-red-500 text-red-500" : "text-primary")} />
+                  Wishlist {wishlistCount > 0 && <span className="bg-red-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">{wishlistCount}</span>}
                 </Link>
                 <Link href="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-medium text-foreground py-2">
                   <User className="w-4 h-4 text-primary" /> My Account
