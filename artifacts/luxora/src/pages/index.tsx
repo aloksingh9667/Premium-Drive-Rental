@@ -70,103 +70,101 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background">
 
       {/* ── 1. HERO ─────────────────────────────────────────────────────────── */}
-      <section className="relative bg-[#0f0f10] overflow-hidden">
-        {/* Right-side car image */}
-        <div className="absolute right-0 top-0 bottom-0 w-[58%] hidden md:block">
-          <img
-            src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=1200&h=800&fit=crop&q=90"
-            alt="Luxury Car"
-            className="w-full h-full object-cover object-center"
-            referrerPolicy="no-referrer"
-          />
-          {/* dark fade from left */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0f0f10] via-[#0f0f10]/40 to-transparent" />
-          {/* dark fade at bottom */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f10]/80 via-transparent to-transparent" />
-        </div>
-        {/* Mobile background */}
-        <div className="md:hidden absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&h=600&fit=crop&q=80" alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-          <div className="absolute inset-0 bg-[#0f0f10]/85" />
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          {/* Hero text */}
-          <div className="min-h-[72vh] flex flex-col justify-center py-16 max-w-lg">
-            <h1 className="font-serif text-5xl md:text-6xl lg:text-[64px] font-bold leading-[1.1] text-white mb-2">
-              Drive Luxury.
-            </h1>
-            <h1 className="font-serif text-5xl md:text-6xl lg:text-[64px] font-bold leading-[1.1] text-primary italic mb-5">
-              Live the Experience.
-            </h1>
-            <p className="text-white/65 text-base leading-relaxed mb-10 max-w-md">
-              Premium cars. Best prices. Unmatched service.<br className="hidden sm:block" />
-              Your journey, our priority.
-            </p>
-            {/* Trust badges */}
-            <div className="flex flex-wrap gap-3">
-              {[
-                { icon: Car,    label: "1000+", sub: "Premium Cars" },
-                { icon: MapPin, label: "50+",   sub: "Cities" },
-                { icon: Clock,  label: "24/7",  sub: "Customer Support" },
-              ].map((b, i) => {
-                const Icon = b.icon;
-                return (
-                  <div key={i} className="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-full px-4 py-2.5">
-                    <Icon className="w-4 h-4 text-primary shrink-0" />
-                    <span className="font-mono font-bold text-white text-sm">{b.label}</span>
-                    <span className="text-white/55 text-xs">{b.sub}</span>
-                  </div>
-                );
-              })}
-            </div>
+      <section className="bg-[#0f0f10]">
+        {/* Hero content area */}
+        <div className="relative overflow-hidden">
+          {/* Right-side car image — desktop only */}
+          <div className="absolute right-0 top-0 bottom-0 w-[55%] hidden md:block pointer-events-none">
+            <img
+              src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=1200&h=800&fit=crop&q=90"
+              alt="Luxury Car"
+              className="w-full h-full object-cover object-center"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0f0f10] via-[#0f0f10]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f10]/70 via-transparent to-transparent" />
           </div>
 
-          {/* ── Search Bar ── */}
-          <div className="relative z-20 pb-0 -mb-8">
-            <div className="bg-white rounded-2xl shadow-2xl p-4 md:p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <div>
-                  <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-                    <MapPin className="w-3 h-3 text-primary" /> Pick-up Location
-                  </label>
-                  <input value={pickup} onChange={e => setPickup(e.target.value)} placeholder="Select location"
-                    className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none" />
-                </div>
-                <div>
-                  <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-                    <MapPin className="w-3 h-3 text-primary" /> Drop Location
-                  </label>
-                  <input value={drop} onChange={e => setDrop(e.target.value)} placeholder="Select location"
-                    className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none" />
-                </div>
-                <div>
-                  <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-                    <Calendar className="w-3 h-3 text-primary" /> Pick-up Date
-                  </label>
-                  <input type="date" value={pickDate} onChange={e => setPickDate(e.target.value)}
-                    className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none" />
-                </div>
-                <div>
-                  <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-                    <Calendar className="w-3 h-3 text-primary" /> Drop-off Date
-                  </label>
-                  <input type="date" value={dropDate} onChange={e => setDropDate(e.target.value)}
-                    className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none" />
-                </div>
-                <div className="flex items-end">
-                  <Link href="/cars" className="w-full bg-primary hover:bg-accent text-primary-foreground font-bold rounded-xl px-6 py-[11px] text-sm transition-colors flex items-center justify-center gap-2 shadow-lg">
-                    <Search className="w-4 h-4" /> Search Cars
-                  </Link>
-                </div>
+          {/* Mobile background image */}
+          <div className="md:hidden absolute inset-0 pointer-events-none">
+            <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&h=600&fit=crop&q=80" alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+            <div className="absolute inset-0 bg-[#0f0f10]/80" />
+          </div>
+
+          {/* Hero text */}
+          <div className="container mx-auto px-4 relative z-10 py-16 md:py-24 flex flex-col justify-center min-h-[60vh]">
+            <div className="max-w-xl">
+              <h1 className="font-serif text-[42px] sm:text-5xl md:text-6xl font-bold leading-[1.1] text-white mb-1">
+                Drive Luxury.
+              </h1>
+              <h1 className="font-serif text-[42px] sm:text-5xl md:text-6xl font-bold leading-[1.1] text-primary italic mb-5">
+                Live the Experience.
+              </h1>
+              <p className="text-white/65 text-sm md:text-base leading-relaxed mb-8 max-w-md">
+                Premium cars. Best prices. Unmatched service.<br className="hidden sm:block" />
+                Your journey, our priority.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {[
+                  { icon: Car,    label: "1000+", sub: "Premium Cars" },
+                  { icon: MapPin, label: "50+",   sub: "Cities" },
+                  { icon: Clock,  label: "24/7",  sub: "Customer Support" },
+                ].map((b, i) => {
+                  const Icon = b.icon;
+                  return (
+                    <div key={i} className="flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 rounded-full px-4 py-2">
+                      <Icon className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span className="font-mono font-bold text-white text-sm">{b.label}</span>
+                      <span className="text-white/55 text-xs">{b.sub}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Search Bar — sits inside hero dark section ── */}
+        <div className="container mx-auto px-4 pb-8">
+          <div className="bg-white rounded-2xl shadow-2xl p-4 md:p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+              <div>
+                <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+                  <MapPin className="w-3 h-3 text-primary" /> Pick-up Location
+                </label>
+                <input value={pickup} onChange={e => setPickup(e.target.value)} placeholder="Select location"
+                  className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none bg-white" />
+              </div>
+              <div>
+                <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+                  <MapPin className="w-3 h-3 text-primary" /> Drop Location
+                </label>
+                <input value={drop} onChange={e => setDrop(e.target.value)} placeholder="Select location"
+                  className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none bg-white" />
+              </div>
+              <div>
+                <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+                  <Calendar className="w-3 h-3 text-primary" /> Pick-up Date
+                </label>
+                <input type="date" value={pickDate} onChange={e => setPickDate(e.target.value)}
+                  className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none bg-white" />
+              </div>
+              <div>
+                <label className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+                  <Calendar className="w-3 h-3 text-primary" /> Drop-off Date
+                </label>
+                <input type="date" value={dropDate} onChange={e => setDropDate(e.target.value)}
+                  className="w-full border border-border rounded-xl px-3 py-2.5 text-sm focus:border-primary outline-none bg-white" />
+              </div>
+              <div className="flex items-end sm:col-span-2 xl:col-span-1">
+                <Link href="/cars" className="w-full bg-primary hover:bg-accent text-primary-foreground font-bold rounded-xl px-6 py-3 text-sm transition-colors flex items-center justify-center gap-2 shadow-lg">
+                  <Search className="w-4 h-4" /> Search Cars
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* spacer for search bar */}
-      <div className="h-14 bg-background" />
 
       {/* ── 2. BROWSE BY CATEGORY ────────────────────────────────────────────── */}
       <section className="py-14 bg-background">
