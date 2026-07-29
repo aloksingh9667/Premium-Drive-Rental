@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Heart, ShoppingCart, ChevronDown, Menu, X, User, MapPin, Phone, Mail, Download, Navigation, HelpCircle, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCart } from "@/context/CartContext";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
@@ -26,6 +27,7 @@ export function TopNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const { count: cartCount } = useCart();
 
   useEffect(() => {
     function handle(e: MouseEvent) {
@@ -145,9 +147,11 @@ export function TopNav() {
             <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
               <Heart className="w-5 h-5" />
             </Link>
-            <Link href="/booking" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
+            <Link href="/cart" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors">
               <ShoppingCart className="w-5 h-5" />
-              <span className="absolute top-0.5 right-0.5 bg-primary text-primary-foreground text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold">0</span>
+              {cartCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 bg-primary text-primary-foreground text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold">{cartCount}</span>
+              )}
             </Link>
             <Link href="/profile" className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary transition-colors">
               <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">

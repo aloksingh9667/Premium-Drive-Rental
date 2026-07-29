@@ -7,10 +7,13 @@ import { Suspense, lazy } from 'react';
 // Shells
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
+import { CartProvider } from '@/context/CartContext';
 
 // Public Pages
 const Home = lazy(() => import('@/pages/index'));
 const Cars = lazy(() => import('@/pages/cars/index'));
+const Cart = lazy(() => import('@/pages/cart'));
+const Checkout = lazy(() => import('@/pages/checkout'));
 const CarDetails = lazy(() => import('@/pages/cars/[id]'));
 const Categories = lazy(() => import('@/pages/categories'));
 const Brands = lazy(() => import('@/pages/brands'));
@@ -106,6 +109,14 @@ function AppRouter() {
           <PublicLayout><BlogDetails /></PublicLayout>
         </Route>
 
+        {/* Cart & Checkout */}
+        <Route path="/cart">
+          <PublicLayout><Cart /></PublicLayout>
+        </Route>
+        <Route path="/checkout">
+          <PublicLayout><Checkout /></PublicLayout>
+        </Route>
+
         {/* Booking Flow (Minimal Layout or dedicated stepper layout) */}
         <Route path="/booking">
           <PublicLayout><BookingFlow /></PublicLayout>
@@ -172,12 +183,14 @@ function AppRouter() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <AppRouter />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <CartProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <AppRouter />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }
