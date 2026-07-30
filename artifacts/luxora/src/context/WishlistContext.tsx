@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useListWishlist,
+  useAddToWishlist,
+  useRemoveFromWishlist,
+  getListWishlistQueryKey,
+} from "@workspace/api-client-react";
 
 export interface WishlistItem {
   id: number;
@@ -16,67 +23,99 @@ export interface WishlistItem {
 
 interface WishlistContextValue {
   items: WishlistItem[];
+  isLoading: boolean;
   addToWishlist: (car: WishlistItem) => void;
   removeFromWishlist: (id: number) => void;
   toggleWishlist: (car: WishlistItem) => void;
+  /** Check if a car id is wishlisted */
   isWishlisted: (id: number) => boolean;
+  /** Alias for isWishlisted — used by car detail page */
+  isInWishlist: (id: number) => boolean;
   count: number;
-}
-
-const STORAGE_KEY = "luxora_wishlist";
-
-function loadFromStorage(): WishlistItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as WishlistItem[];
-  } catch {
-    return [];
-  }
-}
-
-function saveToStorage(items: WishlistItem[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // storage quota exceeded or unavailable — fail silently
-  }
 }
 
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 
+const FALLBACK_IMG =
+  "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400&h=260&fit=crop&q=80";
+
+function mapApiItem(w: any): WishlistItem | null {
+  const car = w?.car;
+  if (!car) return null;
+  return {
+    id: car.id,
+    name: car.name ?? "Unknown",
+    brand: car.brand ?? "Unknown",
+    price: Number(car.pricePerDay ?? 0),
+    img: car.images?.[0] ?? FALLBACK_IMG,
+    seats: car.seats ?? 5,
+    trans: car.transmission ?? "Automatic",
+    fuel: car.fuelType ?? "Petrol",
+    rating: Number(car.rating ?? 4.5),
+    reviews: car.reviewCount ?? 0,
+    category: car.category ?? "Sedan",
+  };
+}
+
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<WishlistItem[]>(() => loadFromStorage());
+  const queryClient = useQueryClient();
+  const { data: apiItems = [], isLoading } = useListWishlist();
 
-  // Persist to localStorage whenever items change
-  useEffect(() => {
-    saveToStorage(items);
-  }, [items]);
+  const items: WishlistItem[] = (apiItems as any[])
+    .map(mapApiItem)
+    .filter(Boolean) as WishlistItem[];
 
-  const addToWishlist = useCallback((car: WishlistItem) => {
-    setItems(prev => {
-      if (prev.find(i => i.id === car.id)) return prev;
-      return [...prev, car];
-    });
-  }, []);
+  const addMutation = useAddToWishlist();
+  const removeMutation = useRemoveFromWishlist();
 
-  const removeFromWishlist = useCallback((id: number) => {
-    setItems(prev => prev.filter(i => i.id !== id));
-  }, []);
+  const invalidate = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: getListWishlistQueryKey() });
+  }, [queryClient]);
 
-  const toggleWishlist = useCallback((car: WishlistItem) => {
-    setItems(prev => {
-      const exists = prev.find(i => i.id === car.id);
-      return exists ? prev.filter(i => i.id !== car.id) : [...prev, car];
-    });
-  }, []);
+  const addToWishlist = useCallback(
+    (car: WishlistItem) => {
+      addMutation.mutate({ carId: car.id }, { onSuccess: invalidate, onError: invalidate });
+    },
+    [addMutation, invalidate]
+  );
 
-  const isWishlisted = useCallback((id: number) => {
-    return items.some(i => i.id === id);
-  }, [items]);
+  const removeFromWishlist = useCallback(
+    (id: number) => {
+      removeMutation.mutate({ carId: id }, { onSuccess: invalidate, onError: invalidate });
+    },
+    [removeMutation, invalidate]
+  );
+
+  const toggleWishlist = useCallback(
+    (car: WishlistItem) => {
+      const inList = items.some((i) => i.id === car.id);
+      if (inList) {
+        removeFromWishlist(car.id);
+      } else {
+        addToWishlist(car);
+      }
+    },
+    [items, addToWishlist, removeFromWishlist]
+  );
+
+  const isWishlisted = useCallback(
+    (id: number) => items.some((i) => i.id === id),
+    [items]
+  );
 
   return (
-    <WishlistContext.Provider value={{ items, addToWishlist, removeFromWishlist, toggleWishlist, isWishlisted, count: items.length }}>
+    <WishlistContext.Provider
+      value={{
+        items,
+        isLoading,
+        addToWishlist,
+        removeFromWishlist,
+        toggleWishlist,
+        isWishlisted,
+        isInWishlist: isWishlisted,
+        count: items.length,
+      }}
+    >
       {children}
     </WishlistContext.Provider>
   );

@@ -268,7 +268,7 @@ export default function CarsList() {
               : "flex flex-col gap-4"}>
               {cars.map((car: any) => {
                 const inCart  = cartItems.some(i => i.id === car.id);
-                const wished  = wishlist.includes(car.id);
+                const wished  = isWishlisted(car.id);
                 const badge   = car.isPopular ? "Popular" : "";
                 const img     = car.images?.[0] || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&h=400&fit=crop";
                 return (
