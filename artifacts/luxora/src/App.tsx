@@ -9,6 +9,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
+import { DashboardProvider } from '@/context/DashboardContext';
 
 // Public Pages
 const Home = lazy(() => import('@/pages/index'));
@@ -44,6 +45,7 @@ const Settings = lazy(() => import('@/pages/dashboard/settings'));
 const Referrals = lazy(() => import('@/pages/dashboard/referrals'));
 const Notifications = lazy(() => import('@/pages/dashboard/notifications'));
 const Support = lazy(() => import('@/pages/dashboard/support'));
+const MyDrive = lazy(() => import('@/pages/dashboard/my-drive'));
 
 // Booking Flow
 const BookingFlow = lazy(() => import('@/pages/booking/index'));
@@ -172,6 +174,9 @@ function AppRouter() {
         <Route path="/support">
           <AuthLayout><Support /></AuthLayout>
         </Route>
+        <Route path="/my-drive">
+          <AuthLayout><MyDrive /></AuthLayout>
+        </Route>
 
         <Route>
           <PublicLayout><NotFound /></PublicLayout>
@@ -186,12 +191,14 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <WishlistProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-            <AppRouter />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
+          <DashboardProvider>
+            <TooltipProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+                <AppRouter />
+              </WouterRouter>
+              <Toaster />
+            </TooltipProvider>
+          </DashboardProvider>
         </WishlistProvider>
       </CartProvider>
     </QueryClientProvider>

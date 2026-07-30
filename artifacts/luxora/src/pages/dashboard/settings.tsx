@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { User, Bell, Shield, CreditCard, Globe, Moon, Sun, LogOut, ChevronRight, Check, Eye, EyeOff, Smartphone, Lock, Trash2 } from "lucide-react";
+import { User, Bell, Shield, CreditCard, Globe, Moon, Sun, LogOut, ChevronRight, Check, Eye, EyeOff, Smartphone, Lock, Trash2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -162,7 +162,7 @@ export default function SettingsPage() {
                     { key: "push", label: "Push Notifications", icon: Bell },
                     { key: "email", label: "Email", icon: Globe },
                     { key: "sms", label: "SMS", icon: Smartphone },
-                    { key: "whatsapp", label: "WhatsApp", icon: MessageIcon },
+                    { key: "whatsapp", label: "WhatsApp", icon: MessageSquare },
                   ] as const).map(n => (
                     <div key={n.key} className="flex items-center justify-between py-3.5 border-b border-border last:border-0">
                       <p className="font-medium text-sm text-foreground">{n.label}</p>
@@ -337,5 +337,3 @@ export default function SettingsPage() {
   );
 }
 
-// Placeholder icon component
-const MessageIcon = Globe;

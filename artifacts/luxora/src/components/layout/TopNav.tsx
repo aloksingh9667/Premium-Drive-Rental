@@ -23,7 +23,7 @@ const MORE_NAV = [
 
 const ALL_NAV = [...PRIMARY_NAV, ...MORE_NAV];
 
-export function TopNav() {
+export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactNode } = {}) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);

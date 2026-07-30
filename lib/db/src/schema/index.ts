@@ -10,3 +10,4 @@ export * from "./wallet";
 export * from "./coupons";
 export * from "./blog";
 export * from "./notifications";
+export * from "./emergency-contacts";

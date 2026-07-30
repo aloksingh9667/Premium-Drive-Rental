@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useGetCar } from "@workspace/api-client-react";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 
 const GALLERY = [
   "https://images.unsplash.com/photo-1503376713175-1082c3c973a9?w=1200&h=700&fit=crop&q=80",
@@ -70,7 +71,8 @@ export default function CarDetails() {
   const [activeImg, setActiveImg] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedAddons, setSelectedAddons] = useState<string[]>(["insurance"]);
-  const [wishlist, setWishlist] = useState(false);
+  const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
+  const inWishlist = isInWishlist(carId);
   const [pickupDate, setPickupDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [days, setDays] = useState(3);
@@ -154,10 +156,10 @@ export default function CarDetails() {
               </div>
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setWishlist(v => !v)}
-                  className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${wishlist ? "bg-destructive/10 border-destructive text-destructive" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}
+                  onClick={() => inWishlist ? removeFromWishlist(carId) : addToWishlist({ id: carId, name: carName, brand: carBrand, type: carCategory, fuel: carData?.fuelType ?? "Petrol", trans: carData?.transmission ?? "Automatic", seats: carData?.seats ?? 5, price: BASE_PRICE, img: carImages[0] || "" })}
+                  className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${inWishlist ? "bg-destructive/10 border-destructive text-destructive" : "border-border text-muted-foreground hover:border-primary hover:text-primary"}`}
                 >
-                  <Heart className={`w-4.5 h-4.5 ${wishlist ? "fill-destructive" : ""}`} />
+                  <Heart className={`w-4.5 h-4.5 ${inWishlist ? "fill-destructive" : ""}`} />
                 </button>
                 <button className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-all">
                   <Share2 className="w-4.5 h-4.5" />
