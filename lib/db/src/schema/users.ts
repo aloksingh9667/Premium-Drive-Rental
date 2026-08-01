@@ -19,6 +19,7 @@ export const usersTable = pgTable("users", {
   profileCompletion: integer("profile_completion").notNull().default(0),
   loyaltyPoints: integer("loyalty_points").notNull().default(0),
   walletBalance: text("wallet_balance").notNull().default("0"),
+  passwordHash: text("password_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useDashboard } from "@/context/DashboardContext";
+import { useAuth } from "@/context/AuthContext";
 
 const SIDEBAR_LINKS = [
   { href: "/dashboard",      label: "Dashboard",     icon: LayoutDashboard },
@@ -41,8 +42,19 @@ const SIDEBAR_LINKS = [
 ];
 
 function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const { profile, unreadNotifications } = useDashboard();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    onLinkClick?.();
+    navigate("/login");
+  };
+
+  const displayName = user?.name ?? profile.name;
+  const displayEmail = user?.email ?? profile.email;
+  const displayPhone = user?.phone ?? profile.phone;
 
   return (
     <div className="flex flex-col h-full">
@@ -57,11 +69,11 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
           <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white" />
         </div>
         <div className="flex items-center gap-1 justify-center mb-0.5">
-          <h3 className="font-serif font-bold text-base text-foreground">{profile.name}</h3>
+          <h3 className="font-serif font-bold text-base text-foreground">{displayName}</h3>
           <BadgeCheck className="w-4 h-4 text-blue-500 fill-blue-500/20 shrink-0" />
         </div>
-        <p className="text-xs text-muted-foreground">{profile.phone}</p>
-        <p className="text-xs text-muted-foreground truncate max-w-full">{profile.email}</p>
+        <p className="text-xs text-muted-foreground">{displayPhone}</p>
+        <p className="text-xs text-muted-foreground truncate max-w-full">{displayEmail}</p>
       </Link>
 
       {/* Navigation */}
@@ -106,14 +118,13 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
 
       {/* Logout */}
       <div className="px-3 py-3 border-t border-border">
-        <Link
-          href="/login"
-          onClick={onLinkClick}
-          className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
         >
           <LogOut className="w-4 h-4" />
           Logout
-        </Link>
+        </button>
       </div>
     </div>
   );

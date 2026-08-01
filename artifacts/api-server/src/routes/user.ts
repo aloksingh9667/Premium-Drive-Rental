@@ -3,7 +3,10 @@ import { eq } from "drizzle-orm";
 import { db, usersTable, bookingsTable, emergencyContactsTable } from "@workspace/db";
 
 const router: IRouter = Router();
-const DEFAULT_USER_ID = 1;
+
+function getUserId(req: any): number {
+  return req.session?.userId ?? 1;
+}
 
 const DEFAULT_USER = {
   name: "John Doe",
@@ -24,38 +27,44 @@ const DEFAULT_USER = {
 };
 
 const DEFAULT_EMERGENCY_CONTACTS = [
-  { userId: DEFAULT_USER_ID, name: "Robert Doe", relation: "Father", phone: "+91 98765 12345", isPrimary: true },
-  { userId: DEFAULT_USER_ID, name: "Emily Doe", relation: "Spouse", phone: "+91 98765 67890", isPrimary: false },
+  { name: "Robert Doe", relation: "Father", phone: "+91 98765 12345", isPrimary: true },
+  { name: "Emily Doe", relation: "Spouse", phone: "+91 98765 67890", isPrimary: false },
 ];
 
-async function ensureUser() {
-  await db.insert(usersTable).values(DEFAULT_USER).onConflictDoNothing().catch(() => {});
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, DEFAULT_USER_ID));
-  return user ?? { ...DEFAULT_USER, id: DEFAULT_USER_ID, isVerified: true, emailVerified: true, phoneVerified: true, kycVerified: true, createdAt: new Date() };
+async function ensureUser(userId: number) {
+  if (userId === 1) {
+    await db.insert(usersTable).values({ id: 1, ...DEFAULT_USER }).onConflictDoNothing().catch(() => {});
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  return user ?? { ...DEFAULT_USER, id: userId, createdAt: new Date() };
 }
 
-async function ensureEmergencyContacts() {
-  const existing = await db.select().from(emergencyContactsTable).where(eq(emergencyContactsTable.userId, DEFAULT_USER_ID));
-  if (existing.length === 0) {
-    await db.insert(emergencyContactsTable).values(DEFAULT_EMERGENCY_CONTACTS).catch(() => {});
-    return db.select().from(emergencyContactsTable).where(eq(emergencyContactsTable.userId, DEFAULT_USER_ID));
+async function ensureEmergencyContacts(userId: number) {
+  const existing = await db.select().from(emergencyContactsTable).where(eq(emergencyContactsTable.userId, userId));
+  if (existing.length === 0 && userId === 1) {
+    await db.insert(emergencyContactsTable)
+      .values(DEFAULT_EMERGENCY_CONTACTS.map(c => ({ ...c, userId })))
+      .catch(() => {});
+    return db.select().from(emergencyContactsTable).where(eq(emergencyContactsTable.userId, userId));
   }
   return existing;
 }
 
-// ── Profile ──────────────────────────────────────────────────────────────────
+// ── Profile ───────────────────────────────────────────────────────────────────
 
-router.get("/user/profile", async (_req, res): Promise<void> => {
-  const user = await ensureUser();
+router.get("/user/profile", async (req, res): Promise<void> => {
+  const userId = getUserId(req);
+  const user = await ensureUser(userId);
   res.json(formatUser(user));
 });
 
 router.patch("/user/profile", async (req, res): Promise<void> => {
+  const userId = getUserId(req);
   const { name, phone, dateOfBirth, drivingLicense, licenseExpiry, address, avatar } = req.body;
-  await ensureUser();
+  await ensureUser(userId);
   const [user] = await db.update(usersTable)
     .set({ name, phone, dateOfBirth, drivingLicense, licenseExpiry, address, avatar })
-    .where(eq(usersTable.id, DEFAULT_USER_ID))
+    .where(eq(usersTable.id, userId))
     .returning();
   if (!user) { res.status(404).json({ error: "User not found" }); return; }
   res.json(formatUser(user));
@@ -63,9 +72,10 @@ router.patch("/user/profile", async (req, res): Promise<void> => {
 
 // ── Stats ─────────────────────────────────────────────────────────────────────
 
-router.get("/user/stats", async (_req, res): Promise<void> => {
-  const user = await ensureUser();
-  const bookings = await db.select().from(bookingsTable).where(eq(bookingsTable.userId, DEFAULT_USER_ID));
+router.get("/user/stats", async (req, res): Promise<void> => {
+  const userId = getUserId(req);
+  const user = await ensureUser(userId);
+  const bookings = await db.select().from(bookingsTable).where(eq(bookingsTable.userId, userId));
   const completed = bookings.filter(b => b.status === "completed");
   res.json({
     totalBookings: bookings.length,
@@ -75,7 +85,7 @@ router.get("/user/stats", async (_req, res): Promise<void> => {
   });
 });
 
-// ── Documents ────────────────────────────────────────────────────────────────
+// ── Documents ─────────────────────────────────────────────────────────────────
 
 router.get("/user/documents", async (_req, res): Promise<void> => {
   res.json([
@@ -88,16 +98,18 @@ router.get("/user/documents", async (_req, res): Promise<void> => {
 
 // ── Emergency Contacts ────────────────────────────────────────────────────────
 
-router.get("/user/emergency-contacts", async (_req, res): Promise<void> => {
-  const contacts = await ensureEmergencyContacts();
+router.get("/user/emergency-contacts", async (req, res): Promise<void> => {
+  const userId = getUserId(req);
+  const contacts = await ensureEmergencyContacts(userId);
   res.json(contacts);
 });
 
 router.post("/user/emergency-contacts", async (req, res): Promise<void> => {
+  const userId = getUserId(req);
   const { name, relation, phone, isPrimary } = req.body;
   if (!name || !phone) { res.status(400).json({ error: "name and phone required" }); return; }
   const [contact] = await db.insert(emergencyContactsTable)
-    .values({ userId: DEFAULT_USER_ID, name, relation: relation ?? "", phone, isPrimary: !!isPrimary })
+    .values({ userId, name, relation: relation ?? "", phone, isPrimary: !!isPrimary })
     .returning();
   res.status(201).json(contact);
 });
@@ -121,8 +133,8 @@ router.delete("/user/emergency-contacts/:id", async (req, res): Promise<void> =>
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatUser(user: typeof usersTable.$inferSelect | any) {
-  const { walletBalance: _w, ...rest } = user;
+function formatUser(user: any) {
+  const { passwordHash: _, walletBalance: _w, ...rest } = user;
   return rest;
 }
 

@@ -1,0 +1,41 @@
+#5 - Connect dashboard edits to the database so profile changes survive a page refresh What & Why All dashboard state (profile edits, emergency contacts, wallet balance, loyalty points) currently lives in React context (DashboardContext) and resets on every page refresh. The API layer already has PATCH /api/user/profile and the DB schema supports all these fields — the context just needs to call those endpoints instead of holding local state.
+
+Done looks like Profile edits (name, phone, DOB, license, address) call PATCH /api/user/profile and persist to the DB Wallet balance reads from /api/user/stats (already implemented) instead of hardcoded default Emergency contacts have their own DB table + API endpoints (create / update / delete) DashboardContext switches from useState to useQuery + mutation wrappers Relevant files artifacts/luxora/src/context/DashboardContext.tsx artifacts/api-server/src/routes/user.ts lib/db/src/schema/users.ts artifacts/luxora/src/pages/dashboard/profile.tsx also mobile and tab view me ye sari cheeze nhi h and #7 - Persist wishlist and cart to the database so they don't vanish after logout What & Why The wishlist uses localStorage and the cart is in-memory only. Both reset when the user logs out or clears browser storage. The API already has a /api/wishlist router — it just needs to be wired to the frontend context.
+
+Done looks like WishlistContext reads from GET /api/wishlist on mount (instead of localStorage) Add/remove wishlist items call POST/DELETE /api/wishlist/:carId CartContext similarly persists to a cart API or at minimum to localStorage with user-scoped keys Relevant files artifacts/luxora/src/context/WishlistContext.tsx artifacts/luxora/src/context/CartContext.tsx artifacts/api-server/src/routes/wishlist.tsye mobile and tab view me sab nhi h notification review and all
+
+5 minutes ago
+
+Show less Adding profile card to mobile drawer
+
+Adding profile card to mobile drawer
+
+Searched for "useUpdateUserProfile"
+
+Searched for "patchUserProfileb|updat…" Planning and executing application updates
+
+Planning and executing application updates I have everything I need. Let me execute all changes in parallel across all layers.
+
+Plan:
+
+Create emergency_contacts DB table, fix mobile sidebar overflow, fix cars/[id].tsx wishlist naming bug Run migration Add emergency contacts + wallet topup API endpoints Rewrite DashboardContext (React Query backed), WishlistContext (API backed), CartContext (localStorage persisted) Restart API
+
+Show less
+
+Created emergency-contacts.ts
+
+Edited index.ts
+
+Edited AuthLayout.tsx
+
+Edited AuthLayout.tsx Executing backend and frontend updates
+
+Executing backend and frontend updates Now run the migration and simultaneously write all the API + frontend changes.
+
+Show less
+
+Ran drizzle-kit
+
+Created user.ts
+
+Created wallet.ts
