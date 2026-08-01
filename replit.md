@@ -1,45 +1,67 @@
-# Premium Self-Drive Car Rental Platform
+# Luxora — Premium Self-Drive Car Rental Platform
 
-A luxury self-drive car rental platform where customers can browse, book, and manage premium vehicle rentals — with a full admin dashboard for fleet and booking management.
+## Project Overview
 
-## Run & Operate
+Luxora is a full-stack luxury self-drive car rental platform built with a React frontend and Express API backend. It targets a premium UX inspired by Porsche, Tesla, and Airbnb.
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+## Architecture
 
-## Stack
+### Monorepo (pnpm workspace)
+- `artifacts/luxora` — React 19 + Vite + Tailwind CSS v4 + shadcn/ui frontend
+- `artifacts/api-server` — Express 5 REST API server
+- `lib/db` — Drizzle ORM schema + PostgreSQL client
+- `lib/api-spec` — OpenAPI specification (source of truth for API contracts)
+- `lib/api-client-react` — Generated React Query hooks (from OpenAPI spec)
+- `lib/api-zod` — Generated Zod schemas
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+### Key Tech
+- **Frontend**: React 19, Vite 7, Tailwind CSS v4, shadcn/ui, TanStack Query, Wouter, Framer Motion
+- **Backend**: Express 5, Drizzle ORM, PostgreSQL, Pino logging
+- **DB**: Replit's built-in PostgreSQL (env: `DATABASE_URL`)
 
-## Where things live
+## Running the App
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+Both services start automatically via Replit workflows:
+- **Frontend** (`artifacts/luxora: web`): Vite dev server on port 3000, served at `/`
+- **API** (`artifacts/api-server: API Server`): Express on port 8080, served at `/api`
 
-## Architecture decisions
+To rebuild the API after code changes:
+```bash
+cd artifacts/api-server && pnpm run build
+```
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+To push DB schema changes:
+```bash
+cd lib/db && pnpm run push
+```
 
-## Product
+To regenerate API client after OpenAPI spec changes:
+```bash
+pnpm run --filter @workspace/api-spec codegen
+```
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+## Database
 
-## User preferences
+Uses Replit's built-in PostgreSQL. Schema managed with Drizzle Kit.
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Key tables: `users`, `cars`, `bookings`, `wishlist`, `reviews`, `emergency_contacts`, `wallet_transactions`, `coupons`, `blog_posts`, `notifications`, `categories`, `brands`, `locations`
 
-## Gotchas
+Default user ID is `1` (hardcoded — auth not yet implemented).
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+## Key Features
 
-## Pointers
+- Public: Homepage, Car browsing/filtering, Car detail, Blog, Offers
+- Dashboard (authenticated layout):
+  - Profile — edit personal info + documents + emergency contacts (persisted to DB)
+  - My Bookings — booking history and management
+  - Wishlist — API-backed, persists across sessions
+  - Wallet — balance and transactions from DB
+  - My Drive — active and past rentals
+  - Notifications — with unread badge
+  - Reviews, Coupons, Referrals, Support, Settings
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+## User Preferences
+
+- Keep the existing pnpm monorepo structure
+- Do not restructure or migrate the stack
+- Mobile-first responsive design for all dashboard pages
