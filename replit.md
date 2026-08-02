@@ -46,7 +46,17 @@ Uses Replit's built-in PostgreSQL. Schema managed with Drizzle Kit.
 
 Key tables: `users`, `cars`, `bookings`, `wishlist`, `reviews`, `emergency_contacts`, `wallet_transactions`, `coupons`, `blog_posts`, `notifications`, `categories`, `brands`, `locations`
 
-Default user ID is `1` (hardcoded — auth not yet implemented).
+To seed cars, brands, categories, locations:
+```bash
+cd lib/db && pnpm run seed
+```
+
+To seed user data (user 1 + bookings + notifications + wallet transactions):
+```bash
+cd lib/db && pnpm run seed:user
+```
+
+**Default login:** `rahul@luxora.in` / `test123`
 
 ## Key Features
 
