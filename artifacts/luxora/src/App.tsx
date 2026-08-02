@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 
 // Shells
 import { PublicLayout } from '@/components/layout/PublicLayout';
@@ -138,45 +138,45 @@ function AppRouter() {
           <PublicLayout><BookingConfirmed /></PublicLayout>
         </Route>
 
-        {/* Dashboard Pages with Sidebar */}
+        {/* Dashboard Pages with Sidebar — require login */}
         <Route path="/dashboard">
-          <AuthLayout><Dashboard /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Dashboard /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/bookings">
-          <AuthLayout><Bookings /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Bookings /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/bookings/:id">
-          <AuthLayout><BookingDetails /></AuthLayout>
+          <ProtectedRoute><AuthLayout><BookingDetails /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/wishlist">
-          <AuthLayout><Wishlist /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Wishlist /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/wallet">
-          <AuthLayout><Wallet /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Wallet /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/coupons">
-          <AuthLayout><Coupons /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Coupons /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/reviews">
-          <AuthLayout><Reviews /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Reviews /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/profile">
-          <AuthLayout><Profile /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Profile /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/settings">
-          <AuthLayout><Settings /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Settings /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/referrals">
-          <AuthLayout><Referrals /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Referrals /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/notifications">
-          <AuthLayout><Notifications /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Notifications /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/support">
-          <AuthLayout><Support /></AuthLayout>
+          <ProtectedRoute><AuthLayout><Support /></AuthLayout></ProtectedRoute>
         </Route>
         <Route path="/my-drive">
-          <AuthLayout><MyDrive /></AuthLayout>
+          <ProtectedRoute><AuthLayout><MyDrive /></AuthLayout></ProtectedRoute>
         </Route>
 
         <Route>
@@ -191,6 +191,12 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [, navigate] = useLocation();
 
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate("/login");
+    }
+  }, [isLoading, isAuthenticated, navigate]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -198,10 +204,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (!isAuthenticated) {
-    navigate("/login");
-    return null;
-  }
+  if (!isAuthenticated) return null;
   return <>{children}</>;
 }
 
