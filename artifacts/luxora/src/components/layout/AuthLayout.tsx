@@ -139,7 +139,6 @@ export function LeftSidebar() {
 }
 
 export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  // Lock body scroll when drawer is open
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -189,27 +188,50 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
+/** Sticky dashboard top-bar visible only on mobile/tablet (below lg).
+ *  Shows the sidebar hamburger toggle and the current page name. */
+function DashboardMobileBar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
+  const [location] = useLocation();
+  const { unreadNotifications } = useDashboard();
+
+  const current = SIDEBAR_LINKS.find(l =>
+    l.href === location || (l.href !== "/dashboard" && location.startsWith(l.href))
+  );
+  const pageName = current?.label ?? "Dashboard";
+  const notifBadge = unreadNotifications > 0 ? unreadNotifications : null;
+
+  return (
+    <div className="lg:hidden sticky top-0 z-20 bg-white border-b border-border px-4 h-12 flex items-center gap-3 shadow-sm">
+      <button
+        onClick={onOpenDrawer}
+        aria-label="Open dashboard menu"
+        className="flex items-center justify-center w-9 h-9 rounded-xl hover:bg-muted transition-colors text-foreground shrink-0"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+      <span className="font-serif font-semibold text-base text-foreground flex-1 truncate">{pageName}</span>
+      {notifBadge && (
+        <Link href="/notifications"
+          className="relative flex items-center justify-center w-9 h-9 rounded-xl hover:bg-muted transition-colors shrink-0">
+          <Bell className="w-4.5 h-4.5 text-foreground" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background">
-      {/* Top nav with mobile menu trigger */}
+      {/* Top nav — pure public navigation, no dashboard controls */}
       <div className="sticky top-0 z-30">
-        <TopNav
-          mobileMenuTrigger={
-            <button
-              onClick={() => setDrawerOpen(true)}
-              className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-muted transition-colors text-foreground"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          }
-        />
+        <TopNav />
       </div>
 
-      <div className="flex flex-1">
+      <div className="flex flex-1 min-h-0">
         {/* Desktop sidebar */}
         <LeftSidebar />
 
@@ -217,8 +239,12 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
         {/* Page content */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-          {children}
+        <main className="flex-1 min-w-0 flex flex-col overflow-y-auto">
+          {/* Mobile/tablet top bar with sidebar toggle — lives INSIDE dashboard */}
+          <DashboardMobileBar onOpenDrawer={() => setDrawerOpen(true)} />
+          <div className="flex-1 p-4 sm:p-6 lg:p-8">
+            {children}
+          </div>
         </main>
       </div>
     </div>

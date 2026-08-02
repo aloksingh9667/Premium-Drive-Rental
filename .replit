@@ -21,3 +21,8 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+RAZORPAY_KEY_ID = "rzp_test_SeZoyMeUuq0m2d"

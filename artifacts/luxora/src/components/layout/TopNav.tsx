@@ -23,7 +23,7 @@ const MORE_NAV = [
 
 const ALL_NAV = [...PRIMARY_NAV, ...MORE_NAV];
 
-export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactNode } = {}) {
+export function TopNav() {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -34,6 +34,12 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { count: cartCount } = useCart();
   const { count: wishlistCount } = useWishlist();
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false);
+    setMoreOpen(false);
+  }, [location]);
 
   useEffect(() => {
     function handle(e: MouseEvent) {
@@ -82,20 +88,20 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
 
       {/* Main Navbar */}
       <header className="sticky top-0 z-50 w-full bg-white border-b border-border shadow-sm">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <div className="container mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-4">
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <div className="bg-primary/10 p-1.5 rounded-lg text-primary flex items-center justify-center">
-              <Shield className="w-6 h-6 fill-primary stroke-primary" />
+              <Shield className="w-5 h-5 md:w-6 md:h-6 fill-primary stroke-primary" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-serif font-bold text-lg tracking-wide text-foreground">LUXORA</span>
-              <span className="text-[9px] font-sans font-bold tracking-[0.18em] text-muted-foreground">DRIVE LUXURY</span>
+              <span className="font-serif font-bold text-base md:text-lg tracking-wide text-foreground">LUXORA</span>
+              <span className="text-[8px] md:text-[9px] font-sans font-bold tracking-[0.18em] text-muted-foreground">DRIVE LUXURY</span>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
+          {/* Desktop Nav (lg+) */}
           <nav className="hidden lg:flex items-center gap-1">
             {PRIMARY_NAV.map((link) => (
               <Link
@@ -132,9 +138,9 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
             </div>
           </nav>
 
-          {/* Medium screens: compact nav */}
+          {/* Tablet Nav (md–lg): Home, Cars, Offers, Locations + More */}
           <nav className="hidden md:flex lg:hidden items-center gap-0.5">
-            {["Home","Cars","Offers","Locations"].map(label => {
+            {["Home", "Cars", "Offers", "Locations"].map(label => {
               const link = PRIMARY_NAV.find(n => n.label === label)!;
               return (
                 <Link key={link.href} href={link.href}
@@ -165,9 +171,8 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
             </div>
           </nav>
 
-          {/* Right Side */}
+          {/* Right Side — desktop/tablet */}
           <div className="hidden md:flex items-center gap-1">
-            {/* Search button */}
             <button
               onClick={() => setSearchOpen(v => !v)}
               className={cn(
@@ -181,7 +186,6 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
               {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-[18px] h-[18px]" />}
             </button>
             <div className="w-px h-5 bg-border mx-1" />
-            {/* Wishlist with badge */}
             <Link href="/wishlist" className="relative w-9 h-9 flex items-center justify-center text-foreground hover:text-primary transition-colors group" title="Wishlist">
               <Heart className={cn("w-5 h-5 transition-colors", wishlistCount > 0 ? "fill-red-500 text-red-500" : "group-hover:text-red-500")} />
               {wishlistCount > 0 && (
@@ -196,7 +200,7 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
                 <span className="absolute top-0.5 right-0.5 bg-primary text-primary-foreground text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-mono font-bold">{cartCount}</span>
               )}
             </Link>
-            <Link href="/profile" className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary transition-colors ml-1">
+            <Link href="/dashboard" className="flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary transition-colors ml-1">
               <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
                 <User className="w-4 h-4" />
               </div>
@@ -204,7 +208,7 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
             </Link>
           </div>
 
-          {/* Mobile right side */}
+          {/* Mobile Right Side — search + hamburger */}
           <div className="md:hidden flex items-center gap-1">
             <button
               onClick={() => setSearchOpen(v => !v)}
@@ -223,20 +227,15 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
                 </span>
               )}
             </Link>
-            {/* Auth drawer trigger (dashboard pages) OR public nav trigger */}
-            {mobileMenuTrigger ?? (
-              <button className="w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
-                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-            )}
+            {/* Always show hamburger for public nav on mobile */}
+            <button
+              className="w-9 h-9 flex items-center justify-center text-foreground hover:bg-muted rounded-lg transition-colors"
+              onClick={() => setMobileOpen(v => !v)}
+              aria-label="Open menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
-
-          {/* Tablet menu trigger for dashboard auth drawer (md–lg only, when mobileMenuTrigger provided) */}
-          {mobileMenuTrigger && (
-            <div className="hidden md:flex lg:hidden items-center ml-2">
-              {mobileMenuTrigger}
-            </div>
-          )}
         </div>
 
         {/* Search Overlay */}
@@ -264,10 +263,10 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu — full public nav */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-border bg-white shadow-lg">
-            <nav className="container mx-auto px-4 py-4 flex flex-col gap-0.5">
+          <div className="md:hidden border-t border-border bg-white shadow-lg max-h-[calc(100dvh-56px)] overflow-y-auto">
+            <nav className="container mx-auto px-4 py-3 flex flex-col gap-0.5">
               {ALL_NAV.map(link => (
                 <Link key={link.href} href={link.href} onClick={() => setMobileOpen(false)}
                   className={cn("px-3 py-3 text-sm font-medium rounded-lg transition-colors",
@@ -275,13 +274,19 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
                   {link.label}
                 </Link>
               ))}
-              <div className="border-t border-border mt-3 pt-3 flex gap-4">
-                <Link href="/wishlist" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-medium text-foreground py-2">
+              <div className="border-t border-border mt-2 pt-2 flex flex-col gap-0.5">
+                <Link href="/dashboard" onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 px-3 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-lg">
+                  <User className="w-4 h-4 text-primary" /> My Dashboard
+                </Link>
+                <Link href="/wishlist" onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 px-3 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-lg">
                   <Heart className={cn("w-4 h-4", wishlistCount > 0 ? "fill-red-500 text-red-500" : "text-primary")} />
                   Wishlist {wishlistCount > 0 && <span className="bg-red-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">{wishlistCount}</span>}
                 </Link>
-                <Link href="/profile" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-medium text-foreground py-2">
-                  <User className="w-4 h-4 text-primary" /> My Account
+                <Link href="/cart" onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 px-3 py-3 text-sm font-medium text-foreground hover:bg-muted rounded-lg">
+                  <ShoppingCart className="w-4 h-4 text-primary" /> Cart {cartCount > 0 && `(${cartCount})`}
                 </Link>
               </div>
             </nav>
