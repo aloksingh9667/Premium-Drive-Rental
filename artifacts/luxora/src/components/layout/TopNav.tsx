@@ -223,10 +223,20 @@ export function TopNav({ mobileMenuTrigger }: { mobileMenuTrigger?: React.ReactN
                 </span>
               )}
             </Link>
-            <button className="w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {/* Auth drawer trigger (dashboard pages) OR public nav trigger */}
+            {mobileMenuTrigger ?? (
+              <button className="w-9 h-9 flex items-center justify-center text-foreground" onClick={() => setMobileOpen(v => !v)}>
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
+
+          {/* Tablet menu trigger for dashboard auth drawer (md–lg only, when mobileMenuTrigger provided) */}
+          {mobileMenuTrigger && (
+            <div className="hidden md:flex lg:hidden items-center ml-2">
+              {mobileMenuTrigger}
+            </div>
+          )}
         </div>
 
         {/* Search Overlay */}
