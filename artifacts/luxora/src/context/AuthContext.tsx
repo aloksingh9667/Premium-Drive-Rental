@@ -14,7 +14,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  isAdmin: boolean;
+  login: (email: string, password: string) => Promise<AuthUser>;
   register: (name: string, email: string, password: string, phone?: string) => Promise<void>;
   logout: () => Promise<void>;
   refetchUser: () => Promise<void>;
@@ -55,12 +56,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refetchUser().finally(() => setIsLoading(false));
   }, [refetchUser]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  // Returns the logged-in user so callers can check isAdmin for redirect
+  const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
     const data = await apiFetch("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
     setUser(data);
+    return data as AuthUser;
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string, phone?: string) => {
@@ -81,6 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       isLoading,
       isAuthenticated: !!user,
+      isAdmin: !!user?.isAdmin,
       login,
       register,
       logout,

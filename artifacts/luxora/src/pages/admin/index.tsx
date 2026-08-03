@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import {
   Calendar, DollarSign, Car, Users, TrendingUp, TrendingDown,
@@ -8,17 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar, Legend,
 } from "recharts";
-import { useAdminData } from "@/hooks/useAdminData";
-
-const REVENUE_DATA = [
-  { date: "01 May", revenue: 42000, bookings: 18 },
-  { date: "05 May", revenue: 58000, bookings: 24 },
-  { date: "10 May", revenue: 51000, bookings: 21 },
-  { date: "15 May", revenue: 73000, bookings: 31 },
-  { date: "20 May", revenue: 67000, bookings: 28 },
-  { date: "25 May", revenue: 89000, bookings: 38 },
-  { date: "30 May", revenue: 95000, bookings: 42 },
-];
+import { useAdminData, adminFetch } from "@/hooks/useAdminData";
 
 const STATUS_COLORS: Record<string, string> = {
   confirmed: "#b5965a",
@@ -54,6 +44,13 @@ function StatCard({ title, value, icon: Icon, color, trend, trendLabel }: any) {
 
 export default function AdminDashboard() {
   const { stats, loading, recentBookings, recentCustomers, topVehicles, bookingStatus, revenueByCategory } = useAdminData();
+  const [revenueData, setRevenueData] = useState<any[]>([]);
+
+  useEffect(() => {
+    adminFetch("/admin/revenue")
+      .then((d: any) => setRevenueData(d.data ?? []))
+      .catch(() => {});
+  }, []);
 
   const pieData = bookingStatus.map((b: any) => ({
     name: b.status.charAt(0).toUpperCase() + b.status.slice(1),
@@ -106,7 +103,7 @@ export default function AdminDashboard() {
             </select>
           </div>
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={REVENUE_DATA}>
+            <AreaChart data={revenueData}>
               <defs>
                 <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#b5965a" stopOpacity={0.2} />

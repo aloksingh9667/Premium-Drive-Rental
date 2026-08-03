@@ -8,7 +8,7 @@ import { Shield, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const [, navigate] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,8 +21,13 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
-      navigate("/dashboard");
+      const loggedInUser = await login(email, password);
+      // Redirect admin to admin panel, regular users to dashboard
+      if (loggedInUser?.isAdmin) {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (err: any) {
       setError(err.message ?? "Login failed. Please try again.");
     } finally {
@@ -72,7 +77,7 @@ export default function Login() {
               <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email" type="email" placeholder="johndoe@example.com"
-                className="h-12 bg-muted/50" required
+                className="h-12 bg-muted/50" required autoComplete="email"
                 value={email} onChange={e => setEmail(e.target.value)}
               />
             </div>
@@ -86,6 +91,7 @@ export default function Login() {
                 <Input
                   id="password" type={showPw ? "text" : "password"}
                   placeholder="••••••••" className="h-12 bg-muted/50 pr-12" required
+                  autoComplete="current-password"
                   value={password} onChange={e => setPassword(e.target.value)}
                 />
                 <button type="button" onClick={() => setShowPw(p => !p)}
@@ -97,25 +103,27 @@ export default function Login() {
 
             <div className="flex items-center space-x-2">
               <Checkbox id="remember" />
-              <label htmlFor="remember" className="text-sm font-medium text-foreground/80">Remember me for 30 days</label>
+              <Label htmlFor="remember" className="text-sm font-normal cursor-pointer">Remember me for 30 days</Label>
             </div>
 
-            <Button type="submit" disabled={loading}
-              className="w-full h-12 bg-primary hover:bg-accent text-primary-foreground font-semibold text-lg mt-4">
-              {loading ? "Signing in…" : "Sign In"}
+            <Button type="submit" disabled={loading} className="w-full h-12 bg-primary hover:bg-accent text-primary-foreground rounded-xl font-bold text-base">
+              {loading ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Signing in…
+                </div>
+              ) : "Sign In"}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Don't have an account?{" "}
-              <Link href="/signup" className="text-primary font-medium hover:underline">Create Account</Link>
-            </p>
-          </div>
+          <p className="text-center text-sm text-muted-foreground mt-6">
+            Don't have an account?{" "}
+            <Link href="/signup" className="text-primary font-semibold hover:underline">Create Account</Link>
+          </p>
 
-          {/* Demo hint */}
-          <div className="mt-4 p-3 bg-primary/5 border border-primary/20 rounded-xl text-xs text-muted-foreground text-center">
-            <span className="font-medium text-foreground">Demo:</span> Register a new account to get started
+          <div className="mt-4 rounded-xl bg-muted/50 border border-border px-4 py-3 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Demo: </span>
+            Register a new account to get started
           </div>
         </div>
       </div>

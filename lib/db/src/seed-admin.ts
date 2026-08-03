@@ -1,118 +1,83 @@
-import { db, usersTable, employeesTable, rolesTable, systemLogsTable, couponsTable } from "./index";
-import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
 import bcrypt from "bcryptjs";
+import { usersTable, employeesTable, rolesTable, systemLogsTable } from "./schema/index.js";
+import { eq } from "drizzle-orm";
 
-async function main() {
-  console.log("🌱 Seeding admin data...");
+const { Pool } = pg;
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const db = drizzle(pool);
 
-  // ── Admin User ─────────────────────────────────────────────────────────────
-  const existing = await db.select().from(usersTable).where(eq(usersTable.email, "admin@luxora.in"));
-  const passwordHash = await bcrypt.hash("admin123", 12);
-
-  if (existing.length > 0) {
-    await db.update(usersTable)
-      .set({ isAdmin: true, passwordHash, name: "John Doe", isVerified: true })
-      .where(eq(usersTable.email, "admin@luxora.in"));
-    console.log("✓ Updated admin user");
-  } else {
+async function seed() {
+  // ── Admin user ──────────────────────────────────────────────────────────────
+  const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, "admin@luxora.in"));
+  if (!existing) {
+    const passwordHash = await bcrypt.hash("admin123", 12);
     await db.insert(usersTable).values({
-      name: "John Doe",
+      name: "Super Admin",
       email: "admin@luxora.in",
-      phone: "+91 98765 43210",
       passwordHash,
       isAdmin: true,
-      isVerified: true,
-      emailVerified: true,
       loyaltyPoints: 0,
       walletBalance: "0",
-      profileCompletion: 100,
     });
-    console.log("✓ Created admin user");
+    console.log("✓ Admin user created: admin@luxora.in / admin123");
+  } else if (!existing.isAdmin) {
+    await db.update(usersTable).set({ isAdmin: true }).where(eq(usersTable.email, "admin@luxora.in"));
+    console.log("✓ Existing user promoted to admin");
+  } else {
+    console.log("✓ Admin user already exists");
   }
 
-  // ── Employees ─────────────────────────────────────────────────────────────
-  const empCount = await db.select().from(employeesTable);
-  if (empCount.length === 0) {
+  // ── Employees ───────────────────────────────────────────────────────────────
+  const [empCount] = await db.select().from(employeesTable);
+  if (!empCount) {
     await db.insert(employeesTable).values([
-      { name: "Robert Fox", email: "robert.fox@luxora.in", phone: "+91 91234 56789", role: "Fleet Manager", department: "Operations", status: "active", salary: "75000" },
-      { name: "Esther Howard", email: "esther.howard@luxora.in", phone: "+91 99987 66555", role: "Booking Manager", department: "Operations", status: "active", salary: "65000" },
-      { name: "Brooklyn Simmons", email: "brooklyn@luxora.in", phone: "+91 90000 88888", role: "Customer Support", department: "Support", status: "active", salary: "45000" },
-      { name: "Arlene McCoy", email: "arlene@luxora.in", phone: "+91 76651 44332", role: "Sales Executive", department: "Sales", status: "active", salary: "55000" },
-      { name: "Dianne Russell", email: "dianne@luxora.in", phone: "+91 74661 33221", role: "Accountant", department: "Finance", status: "active", salary: "60000" },
-      { name: "Cody Fisher", email: "cody@luxora.in", phone: "+91 94855 33333", role: "Editor", department: "Marketing", status: "inactive", salary: "40000" },
+      { name: "Priya Sharma",   email: "priya@luxora.in",    phone: "+91 98111 11111", role: "Fleet Manager",    department: "Operations",   status: "active",   salary: "75000" },
+      { name: "Rohan Mehta",    email: "rohan@luxora.in",    phone: "+91 98222 22222", role: "Booking Manager",  department: "Sales",        status: "active",   salary: "65000" },
+      { name: "Ananya Singh",   email: "ananya@luxora.in",   phone: "+91 98333 33333", role: "Customer Support", department: "Support",      status: "active",   salary: "55000" },
+      { name: "Vikram Patel",   email: "vikram@luxora.in",   phone: "+91 98444 44444", role: "Finance Manager",  department: "Finance",      status: "active",   salary: "80000" },
+      { name: "Kavya Reddy",    email: "kavya@luxora.in",    phone: "+91 98555 55555", role: "Marketing Lead",   department: "Marketing",    status: "inactive", salary: "70000" },
     ]);
-    console.log("✓ Inserted 6 employees");
-  } else {
-    console.log("✓ Employees already exist");
+    console.log("✓ 5 employees seeded");
   }
 
-  // ── Roles ────────────────────────────────────────────────────────────────
-  const roleCount = await db.select().from(rolesTable);
-  if (roleCount.length === 0) {
-    const superAdminPerms = JSON.stringify(
-      ["Dashboard","Fleet Management","Bookings","Customers","Payments","Reports & Analytics","Offers & Coupons","Locations","Reviews","Blogs","Employees","Roles & Permissions","Settings","System Logs"]
-        .reduce((acc: any, m) => { acc[m] = { View: true, Create: true, Edit: true, Delete: true, Export: true }; return acc; }, {})
-    );
-    const fleetPerms = JSON.stringify(
-      ["Dashboard","Fleet Management","Bookings"].reduce((acc: any, m) => { acc[m] = { View: true, Create: m === "Fleet Management", Edit: m === "Fleet Management", Delete: false, Export: false }; return acc; }, {})
-    );
+  // ── Roles ───────────────────────────────────────────────────────────────────
+  const [roleCount] = await db.select().from(rolesTable);
+  if (!roleCount) {
+    const fullPerms = JSON.stringify({ fleet: true, bookings: true, customers: true, payments: true, analytics: true, offers: true, locations: true, reviews: true, blogs: true, employees: true, roles: true, settings: true, logs: true });
+    const limitedPerms = JSON.stringify({ fleet: true, bookings: true, customers: true, payments: false, analytics: true, offers: true, locations: false, reviews: true, blogs: false, employees: false, roles: false, settings: false, logs: false });
     await db.insert(rolesTable).values([
-      { name: "Super Admin", description: "Full access to all modules and settings", usersCount: 1, status: "active", isSystem: true, permissions: superAdminPerms },
-      { name: "Admin", description: "Manage all operations excluding settings", usersCount: 3, status: "active", isSystem: true, permissions: superAdminPerms },
-      { name: "Fleet Manager", description: "Manage cars, categories and maintenance", usersCount: 2, status: "active", isSystem: false, permissions: fleetPerms },
-      { name: "Booking Manager", description: "Manage bookings and related operations", usersCount: 4, status: "active", isSystem: false },
-      { name: "Customer Support", description: "Handle customer queries and support", usersCount: 5, status: "active", isSystem: false },
-      { name: "Sales Executive", description: "View bookings and generate reports", usersCount: 6, status: "active", isSystem: false },
-      { name: "Accountant", description: "Manage payments, invoices and refunds", usersCount: 2, status: "active", isSystem: false },
-      { name: "Editor", description: "Manage blogs, pages and CMS content", usersCount: 1, status: "inactive", isSystem: false },
+      { name: "Super Admin",   description: "Full access to all modules",           usersCount: 1, status: "active", isSystem: true,  permissions: fullPerms },
+      { name: "Fleet Manager", description: "Manage cars, bookings, and locations",  usersCount: 2, status: "active", isSystem: false, permissions: limitedPerms },
+      { name: "Support Agent", description: "Handle customer queries and reviews",   usersCount: 3, status: "active", isSystem: false, permissions: JSON.stringify({ fleet: false, bookings: true, customers: true, reviews: true }) },
+      { name: "Finance Admin", description: "Access payments and analytics",         usersCount: 1, status: "active", isSystem: false, permissions: JSON.stringify({ payments: true, analytics: true, wallet: true }) },
+      { name: "Content Editor",description: "Manage blogs, offers, and CMS",         usersCount: 2, status: "active", isSystem: false, permissions: JSON.stringify({ blogs: true, offers: true, cms: true }) },
     ]);
-    console.log("✓ Inserted 8 roles");
-  } else {
-    console.log("✓ Roles already exist");
+    console.log("✓ 5 roles seeded");
   }
 
-  // ── Sample System Logs ────────────────────────────────────────────────────
-  const logCount = await db.select().from(systemLogsTable);
-  if (logCount.length === 0) {
+  // ── System Logs ─────────────────────────────────────────────────────────────
+  const [logCount] = await db.select().from(systemLogsTable);
+  if (!logCount) {
     await db.insert(systemLogsTable).values([
-      { userId: 1, userName: "John Doe (Super Admin)", module: "Bookings", action: "Update Booking", details: "Booking #BK24680 status updated to Confirmed", ipAddress: "192.168.1.10", logLevel: "info" },
-      { userId: 1, userName: "Robert Fox (Admin)", module: "Customers", action: "Add Customer", details: "New customer added: Wade Warren", ipAddress: "192.168.1.12", logLevel: "info" },
-      { userId: 1, userName: "System", module: "Payments", action: "Payment Received", details: "Payment of ₹24,500 received for booking BK24680", ipAddress: "192.168.1.11", logLevel: "info" },
-      { userId: 1, userName: "Esther Howard (Manager)", module: "Fleet", action: "Update Car", details: "Car BMW XS details updated", ipAddress: "192.168.1.15", logLevel: "info" },
-      { userId: 1, userName: "System", module: "Login", action: "Login Success", details: "User logged in successfully", ipAddress: "192.168.1.10", logLevel: "info" },
-      { userId: null, userName: "Unknown", module: "Login", action: "Failed Login Attempt", details: "Invalid credentials for unknown@example.com", ipAddress: "192.168.1.99", logLevel: "warning" },
-      { userId: null, userName: "System", module: "API", action: "API Error", details: "Car API request failed — timeout", ipAddress: "192.168.1.11", logLevel: "error" },
-      { userId: 1, userName: "John Doe (Super Admin)", module: "Settings", action: "Update Settings", details: "General settings updated", ipAddress: "192.168.1.10", logLevel: "info" },
-      { userId: null, userName: "System", module: "Backup", action: "Backup Created", details: "Database backup completed successfully", ipAddress: "192.168.1.11", logLevel: "info" },
-      { userId: 1, userName: "Robert Fox (Admin)", module: "Customers", action: "Delete Customer", details: "Customer account deactivated", ipAddress: "192.168.1.12", logLevel: "warning" },
-      { userId: 1, userName: "John Doe (Super Admin)", module: "Fleet", action: "Add New Car", details: "New car Tesla Model 3 added to fleet", ipAddress: "192.168.1.10", logLevel: "info" },
-      { userId: 1, userName: "System", module: "Offers", action: "Offer Expired", details: "Coupon SAVE20 has expired", ipAddress: "192.168.1.11", logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Auth",      action: "Login",          details: "Admin logged in",            ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Fleet",     action: "Add Car",        details: "Added BMW X5 (KA01MB234)",   ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Customers", action: "Send Email",     details: "Email to 12 customers",       ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Bookings",  action: "Update Status",  details: "BK-2387 → Confirmed",         ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Offers",    action: "Create Offer",   details: "Summer15 coupon created",    ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Reviews",   action: "Approve Review", details: "Review #12 approved",        ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Auth",      action: "Login",          details: "Admin logged in from mobile", ipAddress: "122.160.97.1", logLevel: "info" },
+      { userId: 1, userName: "Super Admin", module: "Settings",  action: "Update Settings",details: "Site name updated",           ipAddress: "103.21.58.1",  logLevel: "info" },
+      { userId: 1, userName: "System",      module: "Payments",  action: "Payment Failed", details: "Txn TXN7839201 failed",      ipAddress: "0.0.0.0",      logLevel: "error" },
+      { userId: 1, userName: "System",      module: "Fleet",     action: "Maintenance",    details: "BMW X5 set to Maintenance",  ipAddress: "0.0.0.0",      logLevel: "warning" },
     ]);
-    console.log("✓ Inserted 12 system logs");
-  } else {
-    console.log("✓ System logs already exist");
+    console.log("✓ 10 system logs seeded");
   }
 
-  // ── Sample Coupons ────────────────────────────────────────────────────────
-  const couponCount = await db.select().from(couponsTable);
-  if (couponCount.length === 0) {
-    await db.insert(couponsTable).values([
-      { code: "SUMMER15", type: "percentage", discountValue: "15", description: "Summer Drive Offer — 15% off on SUV bookings", isActive: true, usageLimit: 245, usageCount: 45 },
-      { code: "FLAT1500", type: "flat", discountValue: "1500", description: "Weekend Escape — Flat ₹1,500 off on all cars", isActive: true, usageLimit: 512, usageCount: 112 },
-      { code: "NEW20", type: "percentage", discountValue: "20", description: "New User Special — 20% off for new users", isActive: true, usageLimit: 678, usageCount: 234 },
-      { code: "LOYALBONUS", type: "flat", discountValue: "750", description: "Loyalty Bonus — exclusive for loyal customers", isActive: true, usageLimit: 356, usageCount: 89 },
-      { code: "FESTIVE25", type: "percentage", discountValue: "25", description: "Festive Deal — special festive season offer", isActive: false, usageLimit: 0, usageCount: 0 },
-      { code: "REFERRAL300", type: "flat", discountValue: "300", description: "Refer & Earn — refer and get discount", isActive: true, usageLimit: 325, usageCount: 67 },
-    ]);
-    console.log("✓ Inserted 6 coupons");
-  } else {
-    console.log("✓ Coupons already exist");
-  }
-
-  console.log("\n✅ Admin seed complete!");
-  console.log("   Admin login: admin@luxora.in / admin123");
+  await pool.end();
+  console.log("🎉 Admin seed complete!");
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((e) => { console.error(e); process.exit(1); });
+seed().catch(e => { console.error(e); process.exit(1); });

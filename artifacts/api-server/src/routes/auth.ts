@@ -34,6 +34,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
     .returning();
 
   req.session.userId = user.id;
+  req.session.isAdmin = false;
   res.status(201).json(safeUser(user));
 });
 
@@ -63,6 +64,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   }
 
   req.session.userId = user.id;
+  req.session.isAdmin = user.isAdmin ?? false;
   res.json(safeUser(user));
 });
 

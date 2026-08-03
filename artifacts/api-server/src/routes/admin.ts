@@ -586,4 +586,59 @@ router.get("/admin/profile", requireAdmin, async (req, res) => {
   res.json(user);
 });
 
+// ─── Settings (in-memory store; extend with a DB table if needed) ─────────────
+const DEFAULT_SETTINGS = {
+  siteName: "Luxora Premium Self Drive",
+  siteEmail: "info@luxora.in",
+  sitePhone: "+91 98765 43210",
+  currency: "INR",
+  bookingMinDays: 1,
+  bookingMaxDays: 30,
+  cancellationHours: 24,
+  lateFee: 500,
+  securityDeposit: 5000,
+  razorpayEnabled: true,
+  walletEnabled: true,
+  maintenanceMode: false,
+  emailNotifications: true,
+  smsNotifications: false,
+  autoConfirmBookings: false,
+  maxActiveBookings: 3,
+};
+
+let _settings: Record<string, any> = { ...DEFAULT_SETTINGS };
+
+router.get("/admin/settings", requireAdmin, async (_req, res) => {
+  res.json(_settings);
+});
+
+router.patch("/admin/settings", requireAdmin, async (req, res) => {
+  _settings = { ..._settings, ...req.body };
+  await log(req, "Settings", "Update Settings", `Settings updated`);
+  res.json(_settings);
+});
+
+// ─── Revenue over time (real bookings aggregated by date) ─────────────────────
+router.get("/admin/revenue", requireAdmin, async (req, res) => {
+  const rows = await db
+    .select({
+      date: sql<string>`DATE(${bookingsTable.createdAt})::text`,
+      revenue: sum(bookingsTable.totalAmount),
+      bookings: count(bookingsTable.id),
+    })
+    .from(bookingsTable)
+    .groupBy(sql`DATE(${bookingsTable.createdAt})`)
+    .orderBy(sql`DATE(${bookingsTable.createdAt})`)
+    .limit(30);
+
+  const data = rows.map((r) => ({
+    date: r.date ?? "",
+    revenue: Number(r.revenue ?? 0),
+    bookings: Number(r.bookings),
+  }));
+
+  // If no real data, return a meaningful empty array instead of random numbers
+  res.json({ data });
+});
+
 export default router;
