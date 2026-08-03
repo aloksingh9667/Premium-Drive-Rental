@@ -14,6 +14,7 @@ import walletRouter from "./wallet";
 import couponsRouter from "./coupons";
 import blogRouter from "./blog";
 import dashboardRouter from "./dashboard";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(walletRouter);
 router.use(couponsRouter);
 router.use(blogRouter);
 router.use(dashboardRouter);
+router.use(adminRouter);
 
 export default router;

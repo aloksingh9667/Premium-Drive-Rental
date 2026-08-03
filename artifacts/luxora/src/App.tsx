@@ -7,6 +7,7 @@ import { Suspense, lazy, useEffect } from 'react';
 // Shells
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
+import { AdminLayout } from '@/components/layout/AdminLayout';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { DashboardProvider } from '@/context/DashboardContext';
@@ -47,6 +48,22 @@ const Referrals = lazy(() => import('@/pages/dashboard/referrals'));
 const Notifications = lazy(() => import('@/pages/dashboard/notifications'));
 const Support = lazy(() => import('@/pages/dashboard/support'));
 const MyDrive = lazy(() => import('@/pages/dashboard/my-drive'));
+
+// Admin Pages
+const AdminDashboard   = lazy(() => import('@/pages/admin/index'));
+const AdminFleet       = lazy(() => import('@/pages/admin/fleet'));
+const AdminBookings    = lazy(() => import('@/pages/admin/bookings'));
+const AdminCustomers   = lazy(() => import('@/pages/admin/customers'));
+const AdminPayments    = lazy(() => import('@/pages/admin/payments'));
+const AdminAnalytics   = lazy(() => import('@/pages/admin/analytics'));
+const AdminOffers      = lazy(() => import('@/pages/admin/offers'));
+const AdminLocations   = lazy(() => import('@/pages/admin/locations'));
+const AdminReviews     = lazy(() => import('@/pages/admin/reviews'));
+const AdminBlogs       = lazy(() => import('@/pages/admin/blogs'));
+const AdminEmployees   = lazy(() => import('@/pages/admin/employees'));
+const AdminRoles       = lazy(() => import('@/pages/admin/roles'));
+const AdminSettings    = lazy(() => import('@/pages/admin/settings'));
+const AdminLogs        = lazy(() => import('@/pages/admin/logs'));
 
 // Booking Flow
 const BookingFlow = lazy(() => import('@/pages/booking/index'));

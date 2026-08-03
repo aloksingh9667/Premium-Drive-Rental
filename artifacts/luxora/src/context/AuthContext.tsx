@@ -7,6 +7,7 @@ export interface AuthUser {
   phone?: string | null;
   avatar?: string | null;
   isVerified?: boolean;
+  isAdmin?: boolean;
 }
 
 interface AuthContextValue {
