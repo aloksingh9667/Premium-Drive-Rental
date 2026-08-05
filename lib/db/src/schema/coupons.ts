@@ -1,4 +1,4 @@
-import { pgTable, text, serial, boolean, numeric } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, boolean, numeric, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,6 +11,10 @@ export const couponsTable = pgTable("coupons", {
   validUntil: text("valid_until").notNull(),
   isUsed: boolean("is_used").notNull().default(false),
   minBookingAmount: numeric("min_booking_amount", { precision: 10, scale: 2 }),
+  maxUses: integer("max_uses"),
+  usedCount: integer("used_count").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const insertCouponSchema = createInsertSchema(couponsTable).omit({ id: true });

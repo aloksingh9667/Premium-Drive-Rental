@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, numeric, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, numeric, integer, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -10,6 +10,8 @@ export const reviewsTable = pgTable("reviews", {
   comment: text("comment").notNull(),
   userName: text("user_name").notNull().default("John Doe"),
   userAvatar: text("user_avatar"),
+  status: text("status").notNull().default("approved"), // "approved" | "pending" | "rejected"
+  isVerified: boolean("is_verified").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

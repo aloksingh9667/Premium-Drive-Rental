@@ -58,6 +58,13 @@ cd lib/db && pnpm run seed:user
 
 **Default login:** `rahul@luxora.in` / `test123`
 
+To seed admin user + employees + roles + system logs:
+```bash
+cd lib/db && pnpm run seed:admin
+```
+
+**Admin login:** `admin@luxora.in` / `admin123` → redirects to `/admin`
+
 ## Key Features
 
 - Public: Homepage, Car browsing/filtering, Car detail, Blog, Offers
@@ -69,6 +76,26 @@ cd lib/db && pnpm run seed:user
   - My Drive — active and past rentals
   - Notifications — with unread badge
   - Reviews, Coupons, Referrals, Support, Settings
+
+## Admin Panel
+
+Full admin dashboard at `/admin/*` — accessible after logging in as admin.
+
+- **15 sections**: Dashboard, Fleet, Bookings, Customers, Payments, Analytics, Offers, Locations, Reviews, Blogs, Employees, Roles, Settings, Logs, Email/CRM
+- All sections are fully implemented and DB-backed
+- See `admin-plan.md` for full spec and progress log
+
+## Setup Status (verified 2026-08-04)
+
+All setup steps completed on this Replit:
+1. ✅ `pnpm install` — all workspace dependencies installed
+2. ✅ `cd lib/db && pnpm run push` — DB schema applied (all tables created)
+3. ✅ `cd lib/db && pnpm run seed` — 29 cars, 8 brands, 6 categories, 8 locations seeded
+4. ✅ `cd lib/db && pnpm run seed:user` — default user + 5 bookings + 6 notifications + wallet transactions seeded
+5. ✅ `cd lib/db && pnpm run seed:admin` — admin user, 5 employees, 5 roles, 10 system logs seeded
+6. ✅ Workflows configured and running:
+   - `artifacts/luxora: web` — Vite dev server (frontend)
+   - `artifacts/api-server: API Server` — Express REST API
 
 ## User Preferences
 

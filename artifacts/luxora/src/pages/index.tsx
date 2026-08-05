@@ -234,7 +234,7 @@ export default function Home() {
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 overflow-hidden">
-              {popularCars.slice(carStart, carStart + carsVisible).map(car => (
+              {popularCars.slice(carStart, carStart + carsVisible).map((car: any) => (
                 <div key={car.id} className="group bg-white rounded-2xl overflow-hidden border border-border hover:border-primary hover:shadow-xl transition-all relative">
                   {/* Badge */}
                   {car.badge && (

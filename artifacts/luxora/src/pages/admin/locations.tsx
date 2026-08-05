@@ -49,6 +49,8 @@ function LocationModal({ open, onClose, location, onSaved }: any) {
             <select className="w-full h-10 border border-input rounded-md px-3 text-sm bg-background" value={form.isActive ? "active" : "inactive"} onChange={e => set("isActive", e.target.value === "active")}>
               <option value="active">Active</option><option value="inactive">Inactive</option>
             </select></div>
+          <div className="space-y-1.5"><label className="text-sm font-medium text-gray-700">Latitude</label><Input placeholder="e.g. 19.0760" value={form.lat ?? ""} onChange={e => set("lat", e.target.value)} className="h-10" /></div>
+          <div className="space-y-1.5"><label className="text-sm font-medium text-gray-700">Longitude</label><Input placeholder="e.g. 72.8777" value={form.lng ?? ""} onChange={e => set("lng", e.target.value)} className="h-10" /></div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>

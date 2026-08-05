@@ -14,7 +14,10 @@ export const blogPostsTable = pgTable("blog_posts", {
   readTime: integer("read_time"),
   content: text("content"),
   tags: text("tags").array().notNull().default([]),
+  status: text("status").notNull().default("published"), // "published" | "draft" | "scheduled"
+  views: integer("views").notNull().default(0),
   publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const insertBlogPostSchema = createInsertSchema(blogPostsTable).omit({ id: true, publishedAt: true });

@@ -150,7 +150,7 @@ export default function CustomersManagement() {
           { label: "Total Customers", value: total, color: "text-gray-800" },
           { label: "Verified", value: activeCount, color: "text-green-600" },
           { label: "Unverified", value: total - activeCount, color: "text-orange-500" },
-          { label: "This Month", value: Math.floor(total * 0.15), color: "text-primary" },
+          { label: "New This Month", value: customers.filter(c => { const d = new Date(c.createdAt); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); }).length, color: "text-primary" },
         ].map((s) => (
           <div key={s.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
             <p className="text-xs font-medium text-gray-500 mb-1">{s.label}</p>

@@ -11,11 +11,18 @@ const WEEKS = ["Week 1","Week 2","Week 3","Week 4","Week 5"];
 
 export default function Analytics() {
   const [data, setData] = useState<any>(null);
+  const [revenueData, setRevenueData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    adminFetch("/admin/analytics")
-      .then(setData)
+    Promise.all([
+      adminFetch("/admin/analytics"),
+      adminFetch("/admin/revenue"),
+    ])
+      .then(([analytics, rev]) => {
+        setData(analytics);
+        setRevenueData(rev?.data ?? []);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
@@ -30,12 +37,12 @@ export default function Analytics() {
     );
   }
 
-  const revenueLineData = [
-    { date: "01 May", revenue: 42000 }, { date: "05 May", revenue: 58000 },
-    { date: "10 May", revenue: 51000 }, { date: "15 May", revenue: 73000 },
-    { date: "20 May", revenue: 67000 }, { date: "25 May", revenue: 89000 },
-    { date: "30 May", revenue: 95000 },
-  ];
+  const revenueLineData = revenueData.length > 0
+    ? revenueData.map((r: any) => ({
+        date: new Date(r.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+        revenue: r.revenue,
+      }))
+    : [];
 
   const pieData = (data?.bookingsByStatus ?? []).map((b: any, i: number) => ({
     name: b.status.charAt(0).toUpperCase() + b.status.slice(1),

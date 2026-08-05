@@ -13,4 +13,5 @@ export interface UserProfileUpdate {
   drivingLicense?: string;
   licenseExpiry?: string;
   address?: string;
+  avatar?: string;
 }

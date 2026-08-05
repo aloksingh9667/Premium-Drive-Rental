@@ -103,7 +103,7 @@ export default function SystemLogs() {
         </div>
         {pages > 1 && <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between">
           <p className="text-xs text-gray-500">{total} total log entries</p>
-          <div className="flex gap-1">{Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map(p => <button key={p} onClick={() => load(p)} className={`w-8 h-8 rounded-lg text-xs font-semibold ${page === p ? "bg-primary text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{p}</button>)}</div>
+          <div className="flex gap-1">{Array.from({ length: Math.min(pages, 5) }, (_, i) => i + 1).map(p => <button key={p} onClick={() => load(p, { module: moduleFilter !== "all" ? moduleFilter : "", level: levelFilter !== "all" ? levelFilter : "" })} className={`w-8 h-8 rounded-lg text-xs font-semibold ${page === p ? "bg-primary text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{p}</button>)}</div>
         </div>}
       </div>
     </div>

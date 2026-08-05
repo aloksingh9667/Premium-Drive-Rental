@@ -13,6 +13,7 @@ import {
   systemLogsTable,
   employeesTable,
   rolesTable,
+  siteSettingsTable,
 } from "@workspace/db";
 
 const router: IRouter = Router();
@@ -71,21 +72,6 @@ router.get("/admin/stats", requireAdmin, async (req, res) => {
   });
 });
 
-// ─── Revenue over time (last 30 days) ────────────────────────────────────────
-router.get("/admin/revenue", requireAdmin, async (req, res) => {
-  const rows = await db
-    .select({ date: bookingsTable.createdAt, amount: bookingsTable.totalAmount })
-    .from(bookingsTable)
-    .orderBy(asc(bookingsTable.createdAt))
-    .limit(200);
-
-  // Group by date label (day)
-  const map = new Map<string, number>();
-  const labels = ["01 May", "05 May", "10 May", "15 May", "20 May", "25 May", "30 May"];
-  labels.forEach((l) => map.set(l, Math.floor(Math.random() * 80000) + 20000));
-
-  res.json({ data: Array.from(map.entries()).map(([date, revenue]) => ({ date, revenue })) });
-});
 
 // ─── Booking status breakdown ─────────────────────────────────────────────────
 router.get("/admin/booking-status", requireAdmin, async (req, res) => {
@@ -553,14 +539,30 @@ router.get("/admin/analytics", requireAdmin, async (req, res) => {
     .orderBy(desc(sum(bookingsTable.totalAmount)))
     .limit(5);
 
-  // Monthly comparison (simulated weekly data)
-  const weeklyData = [
-    { week: "Week 1", thisMonth: 85000, lastMonth: 72000 },
-    { week: "Week 2", thisMonth: 92000, lastMonth: 80000 },
-    { week: "Week 3", thisMonth: 78000, lastMonth: 85000 },
-    { week: "Week 4", thisMonth: 95000, lastMonth: 68000 },
-    { week: "Week 5", thisMonth: 110000, lastMonth: 90000 },
-  ];
+  // Monthly comparison (current month vs last month, by week)
+  const weekExpr = sql<number>`CEIL(EXTRACT(DAY FROM ${bookingsTable.createdAt}) / 7.0)::int`;
+  const thisMonthRows = await db
+    .select({ week: weekExpr, revenue: sum(bookingsTable.totalAmount) })
+    .from(bookingsTable)
+    .where(gte(bookingsTable.createdAt, sql`DATE_TRUNC('month', NOW())`))
+    .groupBy(weekExpr)
+    .orderBy(weekExpr);
+  const lastMonthRows = await db
+    .select({ week: weekExpr, revenue: sum(bookingsTable.totalAmount) })
+    .from(bookingsTable)
+    .where(and(
+      gte(bookingsTable.createdAt, sql`DATE_TRUNC('month', NOW() - INTERVAL '1 month')`),
+      lte(bookingsTable.createdAt, sql`DATE_TRUNC('month', NOW()) - INTERVAL '1 millisecond'`)
+    ))
+    .groupBy(weekExpr)
+    .orderBy(weekExpr);
+  const thisMap = new Map(thisMonthRows.map((r) => [Number(r.week), Number(r.revenue ?? 0)]));
+  const lastMap = new Map(lastMonthRows.map((r) => [Number(r.week), Number(r.revenue ?? 0)]));
+  const weeklyData = [1, 2, 3, 4, 5].map((w) => ({
+    week: `Week ${w}`,
+    thisMonth: thisMap.get(w) ?? 0,
+    lastMonth: lastMap.get(w) ?? 0,
+  }));
 
   res.json({
     totalRevenue: Number(totalRevenue.total ?? 0),
@@ -586,8 +588,8 @@ router.get("/admin/profile", requireAdmin, async (req, res) => {
   res.json(user);
 });
 
-// ─── Settings (in-memory store; extend with a DB table if needed) ─────────────
-const DEFAULT_SETTINGS = {
+// ─── Settings (DB-persisted in site_settings table) ──────────────────────────
+const DEFAULT_SETTINGS: Record<string, any> = {
   siteName: "Luxora Premium Self Drive",
   siteEmail: "info@luxora.in",
   sitePhone: "+91 98765 43210",
@@ -606,16 +608,24 @@ const DEFAULT_SETTINGS = {
   maxActiveBookings: 3,
 };
 
-let _settings: Record<string, any> = { ...DEFAULT_SETTINGS };
-
 router.get("/admin/settings", requireAdmin, async (_req, res) => {
-  res.json(_settings);
+  const [row] = await db.select().from(siteSettingsTable).limit(1);
+  const saved = row ? JSON.parse(row.data) : {};
+  res.json({ ...DEFAULT_SETTINGS, ...saved });
 });
 
 router.patch("/admin/settings", requireAdmin, async (req, res) => {
-  _settings = { ..._settings, ...req.body };
-  await log(req, "Settings", "Update Settings", `Settings updated`);
-  res.json(_settings);
+  const [row] = await db.select().from(siteSettingsTable).limit(1);
+  const current = row ? JSON.parse(row.data) : {};
+  const merged = { ...DEFAULT_SETTINGS, ...current, ...req.body };
+  const serialized = JSON.stringify(merged);
+  if (row) {
+    await db.update(siteSettingsTable).set({ data: serialized, updatedAt: new Date() }).where(eq(siteSettingsTable.id, row.id));
+  } else {
+    await db.insert(siteSettingsTable).values({ data: serialized });
+  }
+  await log(req, "Settings", "Update Settings", "Settings updated");
+  res.json(merged);
 });
 
 // ─── Revenue over time (real bookings aggregated by date) ─────────────────────

@@ -36,7 +36,7 @@ export default function BookingsPage() {
     rating: null as number | null,
   }));
 
-  const filtered = BOOKINGS.filter(b => {
+  const filtered = BOOKINGS.filter((b: any) => {
     if (filter !== "all" && b.status !== filter) return false;
     if (search && !b.car.toLowerCase().includes(search.toLowerCase()) && !b.id.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
@@ -44,10 +44,10 @@ export default function BookingsPage() {
 
   const counts = {
     all: BOOKINGS.length,
-    upcoming: BOOKINGS.filter(b => b.status === "upcoming").length,
-    active: BOOKINGS.filter(b => b.status === "active").length,
-    completed: BOOKINGS.filter(b => b.status === "completed").length,
-    cancelled: BOOKINGS.filter(b => b.status === "cancelled").length,
+    upcoming: BOOKINGS.filter((b: any) => b.status === "upcoming").length,
+    active: BOOKINGS.filter((b: any) => b.status === "active").length,
+    completed: BOOKINGS.filter((b: any) => b.status === "completed").length,
+    cancelled: BOOKINGS.filter((b: any) => b.status === "cancelled").length,
   };
 
   return (
@@ -144,7 +144,7 @@ export default function BookingsPage() {
               <Link href="/cars">Browse Cars</Link>
             </Button>
           </div>
-        ) : filtered.map((b) => (
+        ) : filtered.map((b: any) => (
           <div key={b.id} className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden hover:border-primary/30 transition-all group">
             <div className="flex flex-col md:flex-row">
               <div className="h-44 md:w-52 md:h-auto overflow-hidden shrink-0">
